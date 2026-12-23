@@ -1269,22 +1269,29 @@ function recUI(model){
   <textarea class="inp" id="heard" lang="fr" rows="2" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Söylediğin burada görünür; istersen kendin de yaz" aria-label="Söylediğin" style="width:100%;margin-top:8px">${escA(OL.heard||"")}</textarea>
   ${help?`<p class="note" style="margin:6px 0 0">${help}</p>`:""}`;
 }
+/* telefonun tanıması her duraklamada kapanabiliyor: kullanıcı bitirene kadar yeniden aç, parçaları birleştir */
+const joinSaid=parts=>parts.reduce((a,t)=>{t=t.trim();if(!t)return a;return !a?t:t.toLowerCase().startsWith(a.toLowerCase())?t:a+" "+t},"");
 function startRec(){
-  let r,quiet,dead,got=false;
-  const done=()=>{if(REC!==r)return;clearTimeout(quiet);clearTimeout(dead);REC=null;OL.rec=false;
+  let r=null,quiet,dead,cap,got=false,ending=false,base="",cur="",empty=0;
+  const clear=()=>{clearTimeout(quiet);clearTimeout(dead);clearTimeout(cap)};
+  const done=()=>{if(REC!==ctl)return;clear();REC=null;OL.rec=false;
     if(!got&&!OL.recErr)OL.recErr="Ses yazıya çevrilemedi. "+(ISIOS?KBTIP:"Tekrar dene ya da aşağıya yaz.");render()};
-  const stop=()=>{try{r.stop()}catch(e){}clearTimeout(dead);dead=setTimeout(()=>{if(REC===r){done();try{r.abort()}catch(e){}}},1500)};
+  const halt=()=>{if(ending)return;ending=true;try{r.stop()}catch(e){}dead=setTimeout(()=>{const x=r;done();try{x.abort()}catch(e){}},1500)};
+  const ctl={halt,abort:()=>{ending=true;clear();try{r.abort()}catch(e){}}};
+  const wait=ms=>{clearTimeout(quiet);quiet=setTimeout(halt,ms)};
+  const listen=()=>{
+    const me=r=new SR();me.lang="fr-FR";me.interimResults=true;me.continuous=true;me.maxAlternatives=1;cur="";
+    me.onresult=e=>{if(REC!==ctl||r!==me)return;cur=joinSaid(Array.from(e.results).map(x=>x[0].transcript));
+      if(cur){got=true;empty=0;OL.heard=joinSaid([base,cur]);recPaint()}if(!ending)wait(8000)};
+    me.onerror=e=>{if(REC!==ctl||r!==me||e.error==="aborted"||e.error==="no-speech")return;ending=true;
+      OL.recErr=e.error==="not-allowed"||e.error==="service-not-allowed"?(ISIOS?"Mikrofon ya da yazdırma kapalı: Ayarlar → Genel → Klavye → Yazdırmayı Etkinleştir açık olmalı. ":"Mikrofon bu sayfada açılamadı. ")+KBTIP:"Konuşma tanıma çalışmadı ("+e.error+"). "+KBTIP;};
+    me.onend=()=>{if(REC!==ctl||r!==me)return;if(ending||++empty>4){done();return}
+      base=joinSaid([base,cur]);try{listen()}catch(e){done()}};
+    me.start()};
   try{
-    stopAll();
-    r=new SR();REC=r;r.halt=stop;r.lang="fr-FR";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
-    OL.rec=true;OL.recErr="";OL.heard="";render();
-    r.onresult=e=>{if(REC!==r)return;const t=Array.from(e.results).map(x=>x[0].transcript.trim()).join(" ").trim();
-      if(t){got=true;OL.heard=t;recPaint()}clearTimeout(quiet);quiet=setTimeout(stop,2500)};
-    r.onerror=e=>{if(REC!==r||e.error==="aborted")return;
-      OL.recErr=e.error==="not-allowed"||e.error==="service-not-allowed"?(ISIOS?"Mikrofon ya da yazdırma kapalı: Ayarlar → Genel → Klavye → Yazdırmayı Etkinleştir açık olmalı. ":"Mikrofon bu sayfada açılamadı. ")+KBTIP:e.error==="no-speech"?"Ses duyulmadı, tekrar dene.":"Konuşma tanıma çalışmadı ("+e.error+"). "+KBTIP;};
-    r.onend=done;r.start();
-    quiet=setTimeout(stop,10000);
-  }catch(e){clearTimeout(quiet);REC=null;OL.rec=false;OL.recErr="Konuşma tanıma başlatılamadı. "+KBTIP;render()}
+    stopAll();REC=ctl;OL.rec=true;OL.recErr="";OL.heard="";render();
+    listen();wait(10000);cap=setTimeout(halt,60000);
+  }catch(e){clear();REC=null;OL.rec=false;OL.recErr="Konuşma tanıma başlatılamadı. "+KBTIP;render()}
 }
 document.addEventListener("input",e=>{if(e.target.id==="heard"){OL.heard=e.target.value;recPaint()}});
 
