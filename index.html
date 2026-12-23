@@ -1265,14 +1265,14 @@ function recUI(model){
   const mic=SR&&!(ISIOS&&HOMEAPP);
   const btn=mic?`<button class="btn alt" data-orec="1">${OL.rec?"Dinliyorum… (bitirmek için dokun)":"🎤 Söyle, ben yazayım"}</button>`:"";
   const help=OL.recErr||(mic?"":ISIOS?"iPhone’da ana ekran uygulamasında bu düğme çalışmıyor. "+KBTIP:"Bu tarayıcı konuşma tanımayı desteklemiyor. "+KBTIP);
-  return `<div class="row" style="margin-top:10px;align-items:center">${btn}<span class="note" id="ovl">${recScore()}</span></div>
+  return `<div class="row" style="margin-top:10px;align-items:center">${btn}<button class="btn alt" data-oclear="1">Temizle</button><span class="note" id="ovl">${recScore()}</span></div>
   <textarea class="inp" id="heard" lang="fr" rows="2" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Söylediğin burada görünür; istersen kendin de yaz" aria-label="Söylediğin" style="width:100%;margin-top:8px">${escA(OL.heard||"")}</textarea>
   ${help?`<p class="note" style="margin:6px 0 0">${help}</p>`:""}`;
 }
 /* telefonun tanıması her duraklamada kapanabiliyor: kullanıcı bitirene kadar yeniden aç, parçaları birleştir */
 const joinSaid=parts=>parts.reduce((a,t)=>{t=t.trim();if(!t)return a;return !a?t:t.toLowerCase().startsWith(a.toLowerCase())?t:a+" "+t},"");
 function startRec(){
-  let r=null,quiet,dead,cap,got=false,ending=false,base="",cur="",empty=0;
+  let r=null,quiet,dead,cap,got=false,ending=false,base=(OL.heard||"").trim(),cur="",empty=0;
   const clear=()=>{clearTimeout(quiet);clearTimeout(dead);clearTimeout(cap)};
   const done=()=>{if(REC!==ctl)return;clear();REC=null;OL.rec=false;
     if(!got&&!OL.recErr)OL.recErr="Ses yazıya çevrilemedi. "+(ISIOS?KBTIP:"Tekrar dene ya da aşağıya yaz.");render()};
@@ -1289,11 +1289,12 @@ function startRec(){
       base=joinSaid([base,cur]);try{listen()}catch(e){done()}};
     me.start()};
   try{
-    stopAll();REC=ctl;OL.rec=true;OL.recErr="";OL.heard="";render();
+    stopAll();REC=ctl;OL.rec=true;OL.recErr="";render();
     listen();wait(10000);cap=setTimeout(halt,60000);
   }catch(e){clear();REC=null;OL.rec=false;OL.recErr="Konuşma tanıma başlatılamadı. "+KBTIP;render()}
 }
-document.addEventListener("input",e=>{if(e.target.id==="heard"){OL.heard=e.target.value;recPaint()}});
+const recCancel=()=>{if(!REC)return;REC.abort();REC=null;OL.rec=false;const b=document.querySelector("[data-orec]");if(b)b.textContent="🎤 Söyle, ben yazayım"};
+["focusin","pointerdown","input"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.id!=="heard")return;recCancel();if(ev==="input"){OL.heard=e.target.value;recPaint()}}));
 
 /* ---------- Fotoğraf anlatma (qui / que) ---------- */
 const FOTO=[
@@ -2303,6 +2304,7 @@ document.addEventListener("click",e=>{
   if(d.onext!=null){const n=OL.p==="pres"?OPQ.length:OEX.length;OL.k=(OL.k+1)%n;OL.show=false;OL.heard="";OL.recErr="";render();return}
   if(d.orand!=null){const n=OL.p==="pres"?OPQ.length:OEX.length;let k;do{k=Math.random()*n|0}while(k===OL.k);OL.k=k;OL.show=false;OL.heard="";OL.recErr="";render();return}
   if(d.orec!=null){if(REC)REC.halt();else startRec();return}
+  if(d.oclear!=null){recCancel();OL.heard="";OL.recErr="";render();return}
   if(d.orl!=null){if(REC){try{REC.abort()}catch(e){}REC=null}OL.rec=false;OL.r=+d.orl;OL.st=0;OL.done={};OL.show=false;OL.heard="";OL.recErr="";render();const L=ORP[OL.r].l;let i=0;const ex=[];while(i<L.length&&L[i][0]==="e"){ex.push(L[i][1]);i++}if(ex.length)say(ex.join(" "));return}
   if(d.oadv!=null){const L=ORP[OL.r].l;OL.done=OL.done||{};OL.done[OL.st]=1;OL.st++;OL.show=false;OL.heard="";OL.recErr="";const ex=[];let i=OL.st;while(i<L.length&&L[i][0]==="e"){ex.push(L[i][1]);i++}if(i>=L.length){S.oral=S.oral||{};S.oral[OL.r]=1;save()}render();if(ex.length)say(ex.join(" "));return}
   if(d.iom!=null){IO={m:d.iom,k:0,order:null,pick:[],chk:false};render();return}
