@@ -1249,17 +1249,44 @@ const OP=[["foto","Fotoğraf anlat · qui/que"],["all","Sorular ve cevaplar"],["
 const normW=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
 const overlap=(h,m)=>{const H=new Set(normW(h)),M=normW(m);return M.length?Math.round(M.filter(w=>H.has(w)).length/M.length*100):0};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ISIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const HOMEAPP=navigator.standalone===true;
+const KBTIP="Yazı kutusuna dokun, klavyedeki 🎤 tuşuna basıp Fransızca söyle (klavyeye Français eklemen gerekir: Ayarlar → Genel → Klavye → Klavyeler).";
+const escA=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+let REC=null,recModel="";
+const recScore=()=>OL.heard&&recModel&&OL.show?`Örnekle örtüşme: ${overlap(OL.heard,recModel)}%`:"";
+function recPaint(){
+  const i=document.getElementById("heard"),o=document.getElementById("ovl");
+  if(i&&i.value!==OL.heard)i.value=OL.heard;
+  if(o)o.textContent=recScore();
+}
 function recUI(model){
-  if(!SR)return `<p class="note" style="margin:8px 0 0">Bu tarayıcı konuşma tanımayı desteklemiyor. Cevabını sesli söyle, sonra örneği aç.</p>`;
-  return `<div class="row" style="margin-top:10px;align-items:center"><button class="btn alt" data-orec="1">${OL.rec?"Dinliyorum… (bitirmek için dokun)":"🎤 Söyle, ben yazayım"}</button>${OL.heard?`<span class="note">Duyulan: <span class="fr">${OL.heard}</span>${model&&OL.show?` · örnekle örtüşme ${overlap(OL.heard,model)}%`:""}</span>`:""}</div>${OL.recErr?`<p class="note" style="margin:6px 0 0">${OL.recErr}</p>`:""}`;
+  recModel=model||"";
+  const mic=SR&&!(ISIOS&&HOMEAPP);
+  const btn=mic?`<button class="btn alt" data-orec="1">${OL.rec?"Dinliyorum… (bitirmek için dokun)":"🎤 Söyle, ben yazayım"}</button>`:"";
+  const help=OL.recErr||(mic?"":ISIOS?"iPhone’da ana ekran uygulamasında bu düğme çalışmıyor. "+KBTIP:"Bu tarayıcı konuşma tanımayı desteklemiyor. "+KBTIP);
+  return `<div class="row" style="margin-top:10px;align-items:center">${btn}<span class="note" id="ovl">${recScore()}</span></div>
+  <textarea class="inp" id="heard" lang="fr" rows="2" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Söylediğin burada görünür; istersen kendin de yaz" aria-label="Söylediğin" style="width:100%;margin-top:8px">${escA(OL.heard||"")}</textarea>
+  ${help?`<p class="note" style="margin:6px 0 0">${help}</p>`:""}`;
 }
-let REC=null;
 function startRec(){
-  try{const r=new SR();REC=r;r.lang="fr-FR";r.interimResults=false;r.maxAlternatives=1;OL.rec=true;OL.recErr="";render();
-   r.onresult=e=>{OL.heard=e.results[0][0].transcript};
-   r.onerror=e=>{OL.recErr=e.error==="not-allowed"||e.error==="service-not-allowed"?"Mikrofon bu sayfada açılamadı. Cevabını yine de sesli söyle, sonra örneği aç.":e.error==="no-speech"?"Ses duyulmadı, tekrar dene.":"Konuşma tanıma çalışmadı ("+e.error+").";};
-   r.onend=()=>{REC=null;OL.rec=false;render()};r.start()}catch(e){OL.rec=false;OL.recErr="Konuşma tanıma başlatılamadı.";render()}
+  let r,quiet,dead,got=false;
+  const done=()=>{if(REC!==r)return;clearTimeout(quiet);clearTimeout(dead);REC=null;OL.rec=false;
+    if(!got&&!OL.recErr)OL.recErr="Ses yazıya çevrilemedi. "+(ISIOS?KBTIP:"Tekrar dene ya da aşağıya yaz.");render()};
+  const stop=()=>{try{r.stop()}catch(e){}clearTimeout(dead);dead=setTimeout(()=>{if(REC===r){done();try{r.abort()}catch(e){}}},1500)};
+  try{
+    stopAll();
+    r=new SR();REC=r;r.halt=stop;r.lang="fr-FR";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    OL.rec=true;OL.recErr="";OL.heard="";render();
+    r.onresult=e=>{if(REC!==r)return;const t=Array.from(e.results).map(x=>x[0].transcript.trim()).join(" ").trim();
+      if(t){got=true;OL.heard=t;recPaint()}clearTimeout(quiet);quiet=setTimeout(stop,2500)};
+    r.onerror=e=>{if(REC!==r||e.error==="aborted")return;
+      OL.recErr=e.error==="not-allowed"||e.error==="service-not-allowed"?(ISIOS?"Mikrofon ya da yazdırma kapalı: Ayarlar → Genel → Klavye → Yazdırmayı Etkinleştir açık olmalı. ":"Mikrofon bu sayfada açılamadı. ")+KBTIP:e.error==="no-speech"?"Ses duyulmadı, tekrar dene.":"Konuşma tanıma çalışmadı ("+e.error+"). "+KBTIP;};
+    r.onend=done;r.start();
+    quiet=setTimeout(stop,10000);
+  }catch(e){clearTimeout(quiet);REC=null;OL.rec=false;OL.recErr="Konuşma tanıma başlatılamadı. "+KBTIP;render()}
 }
+document.addEventListener("input",e=>{if(e.target.id==="heard"){OL.heard=e.target.value;recPaint()}});
 
 /* ---------- Fotoğraf anlatma (qui / que) ---------- */
 const FOTO=[
@@ -2268,7 +2295,7 @@ document.addEventListener("click",e=>{
   if(d.oshow!=null){OL.show=true;render();return}
   if(d.onext!=null){const n=OL.p==="pres"?OPQ.length:OEX.length;OL.k=(OL.k+1)%n;OL.show=false;OL.heard="";OL.recErr="";render();return}
   if(d.orand!=null){const n=OL.p==="pres"?OPQ.length:OEX.length;let k;do{k=Math.random()*n|0}while(k===OL.k);OL.k=k;OL.show=false;OL.heard="";OL.recErr="";render();return}
-  if(d.orec!=null){if(REC){try{REC.stop()}catch(e){}REC=null;OL.rec=false;render()}else startRec();return}
+  if(d.orec!=null){if(REC)REC.halt();else startRec();return}
   if(d.orl!=null){if(REC){try{REC.abort()}catch(e){}REC=null}OL.rec=false;OL.r=+d.orl;OL.st=0;OL.done={};OL.show=false;OL.heard="";OL.recErr="";render();const L=ORP[OL.r].l;let i=0;const ex=[];while(i<L.length&&L[i][0]==="e"){ex.push(L[i][1]);i++}if(ex.length)say(ex.join(" "));return}
   if(d.oadv!=null){const L=ORP[OL.r].l;OL.done=OL.done||{};OL.done[OL.st]=1;OL.st++;OL.show=false;OL.heard="";OL.recErr="";const ex=[];let i=OL.st;while(i<L.length&&L[i][0]==="e"){ex.push(L[i][1]);i++}if(i>=L.length){S.oral=S.oral||{};S.oral[OL.r]=1;save()}render();if(ex.length)say(ex.join(" "));return}
   if(d.iom!=null){IO={m:d.iom,k:0,order:null,pick:[],chk:false};render();return}
