@@ -907,7 +907,7 @@ function quiz(){
     return `<div class="quiz result">${MASCOT()}<p class="note">${Q.title}</p><div class="big">${Q.ok} / ${n}</div>
     <p class="lead" style="margin-inline:auto">${p>=.8?"Hedefin üstündesin (en az 8/10). Sıradaki konuya geçebilirsin.":p>=.5?"Yolun yarısı. Kuralları bir kez daha oku, sonra yanlışlarını çöz.":"Bu konu biraz daha çalışma istiyor. Kuralları kapalı yaz ve testi tekrar çöz."}</p>
     ${Q.timed?`<p class="note">Süre: ${Math.floor(sec/60)} dk ${sec%60} sn</p>`:""}
-    <div class="row" style="justify-content:center">${Q.dl!=null?`<button class="btn red" data-lexam="1">Yeni dinleme →</button><button class="btn alt" data-htext>Metni gör</button>`:`<button class="btn red" data-again>Tekrar çöz</button>`}${Object.keys(S.miss).length?`<button class="btn alt" data-tab="miss">Hata listeme bak</button>`:""}<button class="btn alt" data-tab="${Q.topic?"topic":"home"}">${Q.topic?"Konuya dön":"Konulara dön"}</button></div>${Q.dl!=null?hearText(Q.dl):""}</div>`;
+    <div class="row" style="justify-content:center">${Q.dl!=null?`${Q.bk?`<button class="btn red" data-tab="book">Üniteye dön</button>`:`<button class="btn red" data-lexam="1">Yeni dinleme →</button>`}<button class="btn alt" data-htext>Metni gör</button>`:`<button class="btn red" data-again>Tekrar çöz</button>`}${Object.keys(S.miss).length?`<button class="btn alt" data-tab="miss">Hata listeme bak</button>`:""}${Q.bk?"":`<button class="btn alt" data-tab="${Q.topic?"topic":"home"}">${Q.topic?"Konuya dön":"Konulara dön"}</button>`}</div>${Q.dl!=null?hearText(Q.dl):""}</div>`;
   }
   const q=getQ(Q.ids[Q.i]),o=Q.opts[Q.i],a=Q.ans;
   return `<div class="quiz"><div class="qtop"><button class="x" data-exit aria-label="Testten çık">✕</button><div class="qbar"><span style="width:${(Q.i+(a!=null?1:0))/Q.ids.length*100}%"></span></div></div>
@@ -2723,7 +2723,7 @@ document.addEventListener("click",e=>{
   if(d.ans!=null){answer(+d.ans);return}
   if(d.next!=null){Q.i++;Q.ans=null;render();return}
   if(d.again!=null){startQuiz(Q.ids,Q.title,Q.timed);return}
-  if(d.exit!=null){if(OWN[Q.topic]){go(OWN[Q.topic]);return}if(Q.topic)view.topic=Q.topic;go(Q.topic?"topic":"home");return}
+  if(d.exit!=null){stopAll();if(Q.bk){go("book");return}if(OWN[Q.topic]){go(OWN[Q.topic]);return}if(Q.topic)view.topic=Q.topic;go(Q.topic?"topic":"home");return}
   if(d.aego!=null){const o=TREE[AE.node].o[+d.aego];AE.hist=(AE.hist||[]).concat(AE.node);AE.path=AE.path.concat(o[0]);AE.node=o[2];render();return}
   if(d.aeback!=null){if(AE.hist?.length){AE.node=AE.hist.pop();AE.path=AE.path.slice(0,-1)}render();return}
   if(d.aereset!=null){AE.node="start";AE.path=[];AE.hist=[];render();return}
@@ -2746,8 +2746,9 @@ document.addEventListener("click",e=>{
   if(d.uacc){const i=document.getElementById("utext");if(i){const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+d.uacc+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1);i.dispatchEvent(new Event("input",{bubbles:true}))}return}
   if(d.dmode){DR.mode=d.dmode;render();return}
   if(d.dlg!=null){E.kt=+d.dlg;view={tab:"tel"};render();scrollTo(0,0);return}
-  if(d.blv!=null){BK={...BK,lv:d.blv,k:0};render();return}
-  if(d.bk!=null){BK.k=+d.bk;render();return}
+  if(d.blv!=null){stopAll();HR.show=false;BK={...BK,lv:d.blv,k:0};render();return}
+  if(d.bk!=null){stopAll();HR.show=false;BK.k=+d.bk;render();return}
+  if(d.udq!=null){stopAll();const x=TRT[+d.udq];HR.show=false;startQuiz(TRQT[+d.udq],x.n+" dinlemesi",false);Q.topic=null;Q.dl=+d.udq;Q.bk=true;render();return}
   if(d.bhide!=null){BK.hide=!BK.hide;render();return}
   if(d.ftk!=null){FT={...FT,k:+d.ftk,open:{},all:false};OL.heard="";OL.show=false;render();return}
   if(d.fto!=null){FT.open[d.fto]=1;render();return}
@@ -3008,6 +3009,18 @@ if(S.a2v!==2){for(const o of [S.miss,S.best])for(const k of Object.keys(o))if(k.
 if(S.u5v!==1){for(const o of [S.miss,S.best])for(const k of Object.keys(o))if(k.startsWith("u_a2_4")||k.startsWith("g_a2_4"))delete o[k];S.u5v=1;save()}
 if(S.u6v!==1){for(const o of [S.miss,S.best])for(const k of Object.keys(o))if(k.startsWith("u_a2_5")||k.startsWith("g_a2_5"))delete o[k];S.u6v=1;save()}
 let BK={lv:"a1",k:0,hide:false};
+/* ünitenin diyaloğu: dinle, metni aç, soruları cevapla */
+function unitDialog(){
+  const u=BOOK[BK.lv][BK.k],k=TRT.findIndex(x=>x.g===BK.lv&&String(x.u)===String(u.n));
+  if(k<0)return "";
+  const tr=TRT[k],n=TRQT[k].length;E.kt=k;
+  return `<div class="sec panel"><p class="note" style="margin:0">Dinleme · diyalog</p><h2 style="margin:4px 0">${tr.t}</h2><p class="note" style="margin:0 0 10px">${tr.tt}. ${tr.d}</p>
+   <div class="row"><button class="btn red" data-eplay>▶ Diyaloğu dinle</button><button class="btn alt" data-estop>■ Durdur</button>${textBtn()}</div>
+   ${HR.show?hearText(k):""}
+   <h3 style="margin:18px 0 4px">Sorular</h3><p class="note" style="margin:0">Önce kendin cevapla, sonra aç.</p>
+   <ol class="bq">${tr.b.map(([q,t,a])=>`<li><span class="fr">${q}</span><br><small class="note">${t}</small><details><summary>Cevabı göster</summary><p class="fr" style="margin:4px 0 8px">${a}</p></details></li>`).join("")}</ol>
+   <div class="row" style="margin-top:10px"><button class="btn red" data-udq="${k}">Diyaloğun testi · ${n} soru</button></div></div>`;
+}
 function bookPage(){
   const L=BOOK[BK.lv],u=L[BK.k],b=Math.round((S.best[u.id]||0)*100);
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Édito A1 · A2</h2>
@@ -3015,7 +3028,7 @@ function bookPage(){
   <div class="chips" style="margin-bottom:14px">${L.map((x,i)=>`<button class="chip" data-bk="${i}" aria-pressed="${i===BK.k}">${(S.best[x.id]||0)>=.8?"✓ ":""}Ü${x.n}</button>`).join("")}</div>
   <div class="panel"><small class="note">${BK.lv.toUpperCase()} · Ünite ${u.n}</small><h3 style="font-size:28px;margin:2px 0" lang="fr">${u.t}</h3><p class="note" style="margin:0">${u.tr}</p></div>
   ${u.com?`<div class="sec"><h2>Bu ünitede öğreneceklerin</h2><div class="panel">${u.com.map(c=>`• ${c}`).join("<br>")}</div></div>`:""}
-  <div class="row" style="margin-top:12px"><button class="btn alt" data-dlg="${BK.lv==="a1"?BK.k:BOOK.a1.length+BK.k}">▶ Bu ünitenin diyaloğunu dinle</button></div>
+  ${unitDialog()}
   <div class="sec"><h2>Gramer</h2>${u.gr.map(([h,e,x])=>`<div class="panel" style="margin-bottom:8px"><b>${h}</b><br><small class="note">${e}</small><br><span class="fr">${x}</span> ${sayBtn(x)}</div>`).join("")}</div>
   ${u.gq?`<div class="sec panel" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h2 style="margin:0">Gramer testi</h2><p class="note" style="margin:4px 0 0">${u.gq.length} soru · en iyi skorun ${Math.round((S.best[u.gid]||0)*100)}%</p></div><button class="btn red" data-quiz="${u.gid}">Testi başlat</button></div>`:""}
   <div class="sec"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Kelimeler · ${u.w.length}</h2><button class="btn alt" data-bhide="1">${BK.hide?"Türkçeyi göster":"Türkçeyi gizle"}</button></div>
