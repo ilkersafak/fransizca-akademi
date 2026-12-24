@@ -2550,18 +2550,51 @@ function cvPractice(){
    ${r?`<div class="fb show ${r==="no"?"bad":"ok"}" style="margin-top:10px">${r==="ok"?"<b>Doğru!</b>":r==="acc"?"<b>Neredeyse:</b> aksana dikkat.":r==="self"?"<b>Karşılaştır:</b>":"<b>Örnekle aynı değil.</b> Kendi çevirin de doğru olabilir; karşılaştır:"} <div class="${toFr?"fr":""}" style="margin-top:4px"><b>${a}</b> ${toFr?sayBtn(CV.it.fr):""}</div></div>`:""}
    <div class="row" style="margin-top:12px">${r?`<button class="btn" data-vnext="1">Sıradaki →</button>`:`<button class="btn" data-vchk="1">Kontrol et</button><button class="btn alt" data-vnext="1">Atla</button>`}</div></div>`;
 }
-const GT=(sl,tl,t)=>`https://translate.google.com/?sl=${sl}&tl=${tl}&op=translate&text=${encodeURIComponent(t)}`;
-const GTMAX=4500;
+/* anlık metin çevirisi */
+const TL={sl:"fr",tl:"tr",timer:0,seq:0,out:"",msg:"",cache:new Map()};
+const TLMAX=5000,TLNAME={fr:"Fransızca",tr:"Türkçe"};
 function cvText(){
-  const t=CV.text||"",long=t.length>GTMAX;
-  return `<textarea class="inp" id="cvt" rows="9" style="width:100%" placeholder="Metni buraya yapıştır ya da yaz (Fransızca veya Türkçe)" aria-label="Çevrilecek metin">${escG(t)}</textarea>
-  <p class="note" id="cvtn" style="margin:6px 0">${cvCount(t)}</p>
-  <div class="row"><a class="btn" id="cvfr" target="_blank" rel="noopener noreferrer" href="${GT("fr","tr",long?"":t)}">Fransızca → Türkçe</a><a class="btn alt" id="cvtrl" target="_blank" rel="noopener noreferrer" href="${GT("tr","fr",long?"":t)}">Türkçe → Fransızca</a></div>
-  <p class="note">Çeviriyi Google Çeviri yapar ve yeni sekmede açılır; yazdığın metin Google’a gider. Çok uzun metni parça parça çevir.</p>`;
+  return `<div class="chips" style="margin-bottom:10px">${[["fr","tr"],["tr","fr"]].map(([a,b])=>`<button class="chip" data-tld="${a}" aria-pressed="${TL.sl===a}">${TLNAME[a]} → ${TLNAME[b]}</button>`).join("")}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:stretch">
+   <div><p class="note" style="margin:0 0 4px"><b>${TLNAME[TL.sl]}</b></p><textarea class="inp" id="cvt" rows="10" maxlength="${TLMAX}" style="width:100%" lang="${TL.sl}" placeholder="Yaz ya da yapıştır, anında çevrilsin" aria-label="Çevrilecek metin">${escG(CV.text||"")}</textarea></div>
+   <div><p class="note" style="margin:0 0 4px"><b>${TLNAME[TL.tl]}</b> <span id="cvst">${TL.msg}</span></p><div class="panel" id="cvout" lang="${TL.tl}" aria-live="polite" style="white-space:pre-wrap;min-height:230px;max-height:420px;overflow:auto">${escG(TL.out)}</div></div>
+  </div>
+  <p class="note">Çeviriyi Google yapar: yazdığın metin, yazarken Google’a gönderilir; şifre ya da özel bilgi yazma. En fazla ${TLMAX} karakter.</p>`;
 }
-const cvCount=t=>t.length>GTMAX?`<b>${t.length} karakter: çok uzun.</b> En fazla ${GTMAX}; metni bölerek çevir.`:`${t.length} / ${GTMAX} karakter`;
-document.addEventListener("input",e=>{if(e.target.id!=="cvt")return;const t=CV.text=e.target.value,u=t.length>GTMAX?"":t;
-  document.getElementById("cvtn").innerHTML=cvCount(t);document.getElementById("cvfr").href=GT("fr","tr",u);document.getElementById("cvtrl").href=GT("tr","fr",u)});
+function tlShow(){
+  const o=document.getElementById("cvout"),m=document.getElementById("cvst");if(!o)return;
+  o.textContent=TL.out;m.textContent=TL.msg;
+  if(TL.fail){const a=document.createElement("a");a.className="btn alt";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Google Çeviri’de aç";
+    a.href=`https://translate.google.com/?sl=${TL.sl}&tl=${TL.tl}&op=translate&text=${encodeURIComponent((CV.text||"").slice(0,4500))}`;
+    o.textContent="Burada çeviri alınamadı. İnternet bağlantını kontrol et ya da:\n\n";o.appendChild(a)}
+}
+function tlParts(text){
+  const out=[];let cur="";
+  for(const bit of text.match(/[^.!?\n]*[.!?\n]+\s*|[^.!?\n]+$/g)||[])for(const b of bit.match(/[\s\S]{1,900}/g)){if(cur&&cur.length+b.length>900){out.push(cur);cur=""}cur+=b}
+  if(cur)out.push(cur);return out;
+}
+async function tlOne(part){
+  const q=part.trim();if(!q)return part;
+  const key=TL.sl+q;if(!TL.cache.has(key)){
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${TL.sl}&tl=${TL.tl}&dt=t&q=${encodeURIComponent(q)}`,{referrerPolicy:"no-referrer"});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();TL.cache.set(key,j[0].map(x=>x[0]||"").join(""));
+  }
+  return TL.cache.get(key)+part.slice(part.trimEnd().length);
+}
+async function tlRun(){
+  const text=CV.text||"",n=++TL.seq;TL.fail=false;
+  if(!text.trim()){TL.out="";TL.msg="";tlShow();return}
+  TL.msg="· çevriliyor…";tlShow();
+  try{let out="";for(const part of tlParts(text)){out+=await tlOne(part);if(n!==TL.seq)return}TL.out=out;TL.msg=""}
+  catch(e){if(n!==TL.seq)return;TL.out="";TL.msg="";TL.fail=true}
+  tlShow();
+}
+function tlLater(){clearTimeout(TL.timer);TL.seq++;TL.timer=setTimeout(tlRun,700)}
+document.addEventListener("input",e=>{if(e.target.id!=="cvt")return;CV.text=e.target.value;tlLater()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.tld==null||b.dataset.tld===TL.sl)return;
+  /* yön değişince çeviri girdiye geçer */
+  if(TL.out)CV.text=TL.out;TL.sl=b.dataset.tld;TL.tl=TL.sl==="fr"?"tr":"fr";TL.out="";TL.msg="";TL.fail=false;render();tlRun()});
 function transPage(){
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Çeviri</h2>
   <p class="lead">Kelime ve cümle ara ya da çeviri alıştırması yap. Çekimli hali de yazabilirsin: <b>vais</b>, <b>j’ai mangé</b>, <b>chevaux</b>.</p>
