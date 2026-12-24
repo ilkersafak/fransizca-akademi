@@ -907,12 +907,12 @@ function quiz(){
     return `<div class="quiz result">${MASCOT()}<p class="note">${Q.title}</p><div class="big">${Q.ok} / ${n}</div>
     <p class="lead" style="margin-inline:auto">${p>=.8?"Hedefin üstündesin (en az 8/10). Sıradaki konuya geçebilirsin.":p>=.5?"Yolun yarısı. Kuralları bir kez daha oku, sonra yanlışlarını çöz.":"Bu konu biraz daha çalışma istiyor. Kuralları kapalı yaz ve testi tekrar çöz."}</p>
     ${Q.timed?`<p class="note">Süre: ${Math.floor(sec/60)} dk ${sec%60} sn</p>`:""}
-    <div class="row" style="justify-content:center">${Q.dl!=null?`<button class="btn red" data-lexam="1">Yeni dinleme →</button><button class="btn alt" data-htext>Metni gör</button>`:`<button class="btn red" data-again>Tekrar çöz</button>`}${Object.keys(S.miss).length?`<button class="btn alt" data-tab="miss">Hata listeme bak</button>`:""}<button class="btn alt" data-tab="${Q.topic?"topic":"home"}">${Q.topic?"Konuya dön":"Konulara dön"}</button></div></div>`;
+    <div class="row" style="justify-content:center">${Q.dl!=null?`<button class="btn red" data-lexam="1">Yeni dinleme →</button><button class="btn alt" data-htext>Metni gör</button>`:`<button class="btn red" data-again>Tekrar çöz</button>`}${Object.keys(S.miss).length?`<button class="btn alt" data-tab="miss">Hata listeme bak</button>`:""}<button class="btn alt" data-tab="${Q.topic?"topic":"home"}">${Q.topic?"Konuya dön":"Konulara dön"}</button></div>${Q.dl!=null?hearText(Q.dl):""}</div>`;
   }
   const q=getQ(Q.ids[Q.i]),o=Q.opts[Q.i],a=Q.ans;
   return `<div class="quiz"><div class="qtop"><button class="x" data-exit aria-label="Testten çık">✕</button><div class="qbar"><span style="width:${(Q.i+(a!=null?1:0))/Q.ids.length*100}%"></span></div></div>
   <div class="qhead"><span>${Q.title} · ${byId(q.topic).t}</span><span>${Q.timed?`<span class="timer" id="tm"></span> · `:""}${Q.i+1} / ${Q.ids.length}</span></div>
-  ${Q.dl!=null?`<div class="row" style="margin-bottom:10px"><button class="btn alt" data-hplay>▶ Diyaloğu tekrar dinle</button><button class="btn alt" data-estop>■ Durdur</button></div>`:""}
+  ${Q.dl!=null?`<div class="row" style="margin-bottom:10px"><button class="btn alt" data-hplay>▶ Diyaloğu tekrar dinle</button><button class="btn alt" data-estop>■ Durdur</button>${textBtn()}</div>${HR.show?hearText(Q.dl):""}`:""}
   <div class="q">${q.q.replace(/___/g,"<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>")}</div>
   <div class="qhint">${a==null?"Doğru seçeneği işaretle. Klavyede 1–4 tuşlarını da kullanabilirsin.":"&nbsp;"}</div>
   <div class="opts">${o.map((x,i)=>`<button class="opt${a!=null?(x===q.a?" ok":x===a?" bad":""):""}" data-ans="${i}"${a!=null?" disabled":""}><kbd>${i+1}</kbd><span>${x}</span></button>`).join("")}</div>
@@ -1849,8 +1849,13 @@ function hearNew(){
   if(heard.length>=TRT.length)heard=heard.slice(-1);
   const left=TRT.map((_,k)=>k).filter(k=>!heard.includes(k)&&TRQT[k].length&&k!==HR.k);
   const k=left.length?left[Math.random()*left.length|0]:0;
-  S.heard=[...heard,k];save();HR={k,played:false};E.kt=k;
+  S.heard=[...heard,k];save();HR={k,played:false,show:false};E.kt=k;
 }
+function hearText(k){
+  const tr=TRT[k];E.kt=k;
+  return `<div class="panel lines" id="htx" style="margin-top:14px;text-align:left"><p class="note" style="margin:0 0 8px"><b>${tr.t}</b> · ${tr.tt}</p>${tr.l.map((l,i)=>`<div class="ln" id="ln${i}"><span class="spk">${l[0]}</span><div><span class="fr">${l[1]}</span><small class="note">${l[2]}</small></div><button class="say" data-esay="${i}" aria-label="Satırı dinle">${SPK}</button></div>`).join("")}</div>`;
+}
+const textBtn=()=>`<button class="btn alt" data-hshow aria-pressed="${!!HR.show}">${HR.show?"Metni gizle":"Metni gör"}</button>`;
 function hearPage(){
   if(HR.k==null)hearNew();
   E.kt=HR.k;const tr=TRT[HR.k],n=TRQT[HR.k].length;
@@ -1860,8 +1865,8 @@ function hearPage(){
    <p class="note" style="margin:0">${tr.n} · ${Object.keys(tr.sp).length} kişi konuşuyor</p>
    <div class="row" style="justify-content:center;margin:16px 0"><button class="btn red" data-hplay>▶ ${HR.played?"Tekrar dinle":"Diyaloğu dinle"}</button><button class="btn alt" data-estop>■ Durdur</button></div>
    <p class="note" style="margin:0 0 14px">${HR.played?"İstediğin kadar tekrar dinleyebilirsin.":"Sorular, dinlemeye başladıktan sonra açılır."}</p>
-   <div class="row" style="justify-content:center"><button class="btn" data-hgo${HR.played?"":" disabled style=\"opacity:.45\""}>Sorulara geç · ${n} soru →</button><button class="btn alt" data-hnext>Başka diyalog</button></div>
-  </div>`;
+   <div class="row" style="justify-content:center"><button class="btn" data-hgo${HR.played?"":" disabled style=\"opacity:.45\""}>Sorulara geç · ${n} soru →</button><button class="btn alt" data-hnext>Başka diyalog</button>${textBtn()}</div>
+  </div>${HR.show?hearText(HR.k):""}`;
 }
 function edlPage(){
   const best=Math.round((S.best.edl||0)*100);
@@ -2709,8 +2714,9 @@ document.addEventListener("click",e=>{
   if(d.lexam){hearNew();go("hear");return}
   if(d.hplay!=null){E.kt=HR.k;ePlay();if(!HR.played){HR.played=true;render()}return}
   if(d.hnext!=null){stopAll();hearNew();render();return}
-  if(d.hgo!=null){if(!HR.played)return;stopAll();const x=TRT[HR.k];startQuiz(TRQT[HR.k],x.n+" dinlemesi",false);Q.topic=null;Q.dl=HR.k;render();return}
-  if(d.htext!=null){stopAll();E.kt=Q.dl;E.hide=false;go("tel");return}
+  if(d.hgo!=null){if(!HR.played)return;stopAll();HR.show=false;const x=TRT[HR.k];startQuiz(TRQT[HR.k],x.n+" dinlemesi",false);Q.topic=null;Q.dl=HR.k;render();return}
+  if(d.htext!=null){document.getElementById("htx")?.scrollIntoView({block:"start",behavior:"smooth"});return}
+  if(d.hshow!=null){HR.show=!HR.show;render();return}
   if(d.missquiz!=null){startQuiz(Object.keys(S.miss),"Hatalarım");return}
   if(d.clearmiss!=null){document.getElementById("confirm").innerHTML=`<div class="panel" style="margin-top:16px"><p>Hata listesindeki tüm sorular silinsin mi?</p><div class="row"><button class="btn red" data-clearyes>Evet, temizle</button><button class="btn alt" data-tab="miss">Vazgeç</button></div></div>`;return}
   if(d.clearyes!=null){S.miss={};save();render();return}
