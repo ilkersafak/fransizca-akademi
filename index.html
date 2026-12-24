@@ -380,6 +380,7 @@ ul.rules li.warn::before{font-weight:900}
 <script src="gap.js"></script>
 <script src="texts.js"></script>
 <script src="unit.js"></script>
+<script src="words.js"></script>
 <script>
 {
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -2470,6 +2471,7 @@ function dict(){
   const seen=new Set(),out=[];const add=(fr,tr,s)=>{if(!fr||!tr)return;const k=fr+"|"+tr;if(seen.has(k))return;seen.add(k);out.push({fr,tr,s,f:foldTr(fr),t:foldTr(tr)})};
   W.forEach(w=>add(w[1],w[2],0));[...BOOK.a1,...BOOK.a2].forEach(u=>(u.w||[]).forEach(w=>add(w[0],w[1],0)));
   window.CONJ.forEach(v=>add(v[0],v[1],0));
+  Object.values(window.KW).forEach(l=>l.forEach(w=>add(w[0],w[1],0)));
   SENT.forEach(x=>add(x[0],x[1],1));window.GAP.forEach(g=>g[2].forEach(q=>add(gfill(q),q[3],1)));
   return DICT=out;
 }
@@ -2579,7 +2581,7 @@ document.addEventListener("click",e=>{
   if(d.ucards!=null){C=C||{cat:"hepsi",i:0,flip:false,dir:"tr",list:shuf(W)};C.cat="üniversite";C.i=0;C.flip=false}
   if(d.tab){if(d.tab==="topic"&&Q){view.topic=Q.topic;if(OWN[Q.topic]){go(OWN[Q.topic]);return}}go(d.tab);return}
   if(d.open){if(OWN[d.open]){go(OWN[d.open]);return}view.topic=d.open;go("topic");return}
-  if(d.quiz){const t=byId(d.quiz),all=t.qs.map((_,i)=>qid(t.id,i));startQuiz(t.id.startsWith("u_")&&all.length>25?shuf(all).slice(0,20):all,t.t);return}
+  if(d.quiz){const t=byId(d.quiz),all=t.qs.map((_,i)=>qid(t.id,i));startQuiz(/^[uk]_/.test(t.id)&&all.length>25?shuf(all).slice(0,20):all,t.t);return}
   if(d.exam){startQuiz(examIds(+d.exam),"Karışık test",true);return}
   if(d.lexam){startQuiz(examIds(+d.lexam,LIDS),"Dinleme provası",true);return}
   if(d.missquiz!=null){startQuiz(Object.keys(S.miss),"Hatalarım");return}
@@ -2844,6 +2846,23 @@ const BOOK={a1:[
 ["Des arbres sont ___ chaque année.","plantés",["planté","plantées","planter"],"arbres eril çoğul: plantés.","Her yıl ağaç dikiliyor."]]]
 ]};
 const BID=[];
+let KQ="";
+const kwKey=()=>`${BK.lv}:${BK.k}`;
+function kwRows(){
+  const list=window.KW[kwKey()]||[],q=foldTr(KQ.trim()),hit=q?list.filter(([f,t])=>foldTr(f).includes(q)||foldTr(t).includes(q)):list;
+  return hit.length?`<table><tbody>${hit.map(([f,t])=>`<tr><td>${sayBtn(f)}</td><td class="fr">${f}</td><td${BK.hide?' style="filter:blur(6px)" onclick="this.style.filter=\'\'"':""}>${t}</td></tr>`).join("")}</tbody></table>`:`<p class="note">Bu ünitede bulunamadı. Tüm uygulamada aramak için Kelime → Çeviri sözlüğünü kullan.</p>`;
+}
+function kwSection(){
+  const key=kwKey(),list=window.KW[key];if(!list)return "";const id=`k_${BK.lv}_${BK.k}`;
+  return `<div class="sec"><h2 style="margin:0 0 6px">Kitapta geçen diğer kelimeler · ${list.length}</h2><p class="note" style="margin:0 0 8px">Metinlerde ve alıştırmalarda geçen kelimeler.${key==="a2:11"?" Kitabın sonundaki eklerde (ses metinleri, tablolar) geçenler de burada.":""}</p>
+   <input class="inp" id="kwq" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Bu ünitede ara" aria-label="Bu ünitenin kelimelerinde ara" value="${escG(KQ)}">
+   <div class="scroll" id="kwrows" style="max-height:420px;overflow:auto;margin-top:8px">${kwRows()}</div>
+   <div class="row" style="margin-top:10px"><button class="btn red" data-quiz="${id}">Test et · karışık 20 kelime</button><span class="note">en iyi skorun ${Math.round((S.best[id]||0)*100)}%</span></div></div>`;
+}
+document.addEventListener("input",e=>{if(e.target.id==="kwq"){KQ=e.target.value;document.getElementById("kwrows").innerHTML=kwRows()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&(b.dataset.bk!=null||b.dataset.blv!=null))KQ=""});
+for(const [key,list] of Object.entries(window.KW)){const [lv,k]=key.split(":"),id=`k_${lv}_${k}`,L=list.length;
+  T.push({id,n:"Édito",t:`${lv.toUpperCase()} · kitap kelimeleri`,lead:"",rules:[],qs:list.map(([f,t],i)=>{const d=[];for(let n=1;d.length<3&&n<L;n++){const c=list[(i+n*7)%L][0];if(c!==f&&!d.includes(c))d.push(c)}return[`“${t}” Fransızcada nasıl denir?`,f,d,`${f} = ${t}`]})});OWN[id]="book";BID.push(id)}
 for(const lv of ["a1","a2"])BOOK[lv]=BOOK[lv].map((u,k)=>{const o={n:u[0],t:u[1],tr:u[2],gr:G2(u[3]),w:P2(u[4]),com:u[5],gq:u[6],id:`u_${lv}_${k}`,gid:`g_${lv}_${k}`},L=o.w.length;
  T.push({id:o.id,n:"Édito",t:`${lv.toUpperCase()} · Ünite ${o.n} kelimeleri`,lead:"",rules:[],qs:o.w.map(([f,t],i)=>{const d=[];for(let s=1;d.length<3;s++){const c=o.w[(i+s*5)%L][0],x=d.includes(c)||c===f?o.w[(i+s)%L][0]:c;if(x!==f&&!d.includes(x))d.push(x)}return[`“${t}” Fransızcada nasıl denir?`,f,d,`${f} = ${t}`]})});
  OWN[o.id]="book";BID.push(o.id);
@@ -2869,8 +2888,9 @@ function bookPage(){
   <div class="sec"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Kelimeler · ${u.w.length}</h2><button class="btn alt" data-bhide="1">${BK.hide?"Türkçeyi göster":"Türkçeyi gizle"}</button></div>
    <div class="scroll"><table><tbody>${u.w.map(([f,t])=>`<tr><td>${sayBtn(f)}</td><td class="fr">${f}</td><td${BK.hide?' style="filter:blur(6px)" onclick="this.style.filter=\'\'"':""}>${t}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="sec panel" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h2 style="margin:0">Kelime testi</h2><p class="note" style="margin:4px 0 0">${u.w.length} soru · en iyi skorun ${b}%</p></div><button class="btn red" data-quiz="${u.id}">Testi başlat${u.w.length>25?" · karışık 20 kelime":""}</button></div>
+  ${kwSection()}
   ${unitExtra()}
-  <p class="note">Kelime listeleri ve açıklamalar ünite temalarına göre hazırlandı, kitaptan kopya değil.${BK.lv==="a1"?" A1’de ünite başlıkları, hedefler, gramer ve kelime temaları öğretmen kitabındaki ünite içeriklerinden; kelimeleri, örnekleri ve soruları ben yazdım.":" A2’de ünite başlıkları, hedefler, gramer ve kelime temaları kitabın içindekiler sayfalarından; kelimeleri, örnekleri ve soruları ben yazdım."}</p>`;
+  <p class="note">Kelime listeleri kitaplardaki kelimelerden derlendi; Türkçeler, açıklamalar, örnekler ve sorular benim yazdıklarım.${BK.lv==="a1"?" A1’de ünite başlıkları, hedefler, gramer ve kelime temaları öğretmen kitabındaki ünite içeriklerinden; kelimeleri, örnekleri ve soruları ben yazdım.":" A2’de ünite başlıkları, hedefler, gramer ve kelime temaları kitabın içindekiler sayfalarından; kelimeleri, örnekleri ve soruları ben yazdım."}</p>`;
 }
 /* 10. ünite bölümleri kaldırıldı */
 for(let i=T.length-1;i>=0;i--)if(T[i].id==="uni"||T[i].id==="edl")T.splice(i,1);
