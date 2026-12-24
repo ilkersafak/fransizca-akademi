@@ -2550,11 +2550,23 @@ function cvPractice(){
    ${r?`<div class="fb show ${r==="no"?"bad":"ok"}" style="margin-top:10px">${r==="ok"?"<b>Doğru!</b>":r==="acc"?"<b>Neredeyse:</b> aksana dikkat.":r==="self"?"<b>Karşılaştır:</b>":"<b>Örnekle aynı değil.</b> Kendi çevirin de doğru olabilir; karşılaştır:"} <div class="${toFr?"fr":""}" style="margin-top:4px"><b>${a}</b> ${toFr?sayBtn(CV.it.fr):""}</div></div>`:""}
    <div class="row" style="margin-top:12px">${r?`<button class="btn" data-vnext="1">Sıradaki →</button>`:`<button class="btn" data-vchk="1">Kontrol et</button><button class="btn alt" data-vnext="1">Atla</button>`}</div></div>`;
 }
+const GT=(sl,tl,t)=>`https://translate.google.com/?sl=${sl}&tl=${tl}&op=translate&text=${encodeURIComponent(t)}`;
+const GTMAX=4500;
+function cvText(){
+  const t=CV.text||"",long=t.length>GTMAX;
+  return `<textarea class="inp" id="cvt" rows="9" style="width:100%" placeholder="Metni buraya yapıştır ya da yaz (Fransızca veya Türkçe)" aria-label="Çevrilecek metin">${escG(t)}</textarea>
+  <p class="note" id="cvtn" style="margin:6px 0">${cvCount(t)}</p>
+  <div class="row"><a class="btn" id="cvfr" target="_blank" rel="noopener noreferrer" href="${GT("fr","tr",long?"":t)}">Fransızca → Türkçe</a><a class="btn alt" id="cvtrl" target="_blank" rel="noopener noreferrer" href="${GT("tr","fr",long?"":t)}">Türkçe → Fransızca</a></div>
+  <p class="note">Çeviriyi Google Çeviri yapar ve yeni sekmede açılır; yazdığın metin Google’a gider. Çok uzun metni parça parça çevir.</p>`;
+}
+const cvCount=t=>t.length>GTMAX?`<b>${t.length} karakter: çok uzun.</b> En fazla ${GTMAX}; metni bölerek çevir.`:`${t.length} / ${GTMAX} karakter`;
+document.addEventListener("input",e=>{if(e.target.id!=="cvt")return;const t=CV.text=e.target.value,u=t.length>GTMAX?"":t;
+  document.getElementById("cvtn").innerHTML=cvCount(t);document.getElementById("cvfr").href=GT("fr","tr",u);document.getElementById("cvtrl").href=GT("tr","fr",u)});
 function transPage(){
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Çeviri</h2>
   <p class="lead">Kelime ve cümle ara ya da çeviri alıştırması yap. Çekimli hali de yazabilirsin: <b>vais</b>, <b>j’ai mangé</b>, <b>chevaux</b>.</p>
-  <div class="chips" style="margin-bottom:12px">${[["sozluk","Sözlük"],["alis","Çeviri alıştırması"]].map(([k,t])=>`<button class="chip" data-vm="${k}" aria-pressed="${CV.mode===k}">${t}</button>`).join("")}</div>
-  ${CV.mode==="sozluk"?`<input class="inp" id="cvq" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Ara: ekmek, partir…" aria-label="Sözlükte ara" value="${escG(CV.q)}"><div id="cvres" style="margin-top:10px">${cvResults()}</div>`:cvPractice()}`;
+  <div class="chips" style="margin-bottom:12px">${[["sozluk","Sözlük"],["metin","Metin çevirisi"],["alis","Çeviri alıştırması"]].map(([k,t])=>`<button class="chip" data-vm="${k}" aria-pressed="${CV.mode===k}">${t}</button>`).join("")}</div>
+  ${CV.mode==="metin"?cvText():CV.mode==="sozluk"?`<input class="inp" id="cvq" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Ara: ekmek, partir…" aria-label="Sözlükte ara" value="${escG(CV.q)}"><div id="cvres" style="margin-top:10px">${cvResults()}</div>`:cvPractice()}`;
 }
 document.addEventListener("input",e=>{if(e.target.id==="cvq"){CV.q=e.target.value;document.getElementById("cvres").innerHTML=cvResults()}if(e.target.id==="cvans")CV.val=e.target.value});
 document.addEventListener("click",e=>{
