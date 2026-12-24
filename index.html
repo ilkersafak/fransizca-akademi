@@ -377,6 +377,7 @@ ul.rules li.warn::before{font-weight:900}
 <script src="audio/dialogues.js"></script>
 <script src="audio/index.js"></script>
 <script src="conj.js"></script>
+<script src="gap.js"></script>
 <script>
 {
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -838,8 +839,8 @@ const curStreak=()=>S.day===dayKey()||S.day===dayKey(-1)?S.streak||0:0;
 function reward(ok){if(S.day!==dayKey()){S.streak=S.day===dayKey(-1)?(S.streak||0)+1:1;S.day=dayKey()}if(ok)S.xp=(S.xp||0)+10}
 
 /* ---------- ÜST ---------- */
-const GROUPS=[["home","Yol",["home"]],["book","Édito",["book"]],["szl","Konuş",["oral","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","build"]],["yaz","Yazma",["dir"]],["sin","Test",["exam","miss","check"]],["ses","Ses",["voice"]]];
-const LBL={home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
+const GROUPS=[["home","Yol",["home"]],["book","Édito",["book"]],["szl","Konuş",["oral","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","build"]],["yaz","Yazma",["dir"]],["sin","Test",["gap","exam","miss","check"]],["ses","Ses",["voice"]]];
+const LBL={home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",gap:"Boşluk doldurma",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
 let lastGroup="home";
 function top(){
   const tot=T.reduce((s,t)=>s+t.qs.length,0);
@@ -2233,7 +2234,7 @@ function render(){
   top();
   setTimeout(warm,0);
   const v=view.tab;
-  app.innerHTML=v==="home"?home():v==="topic"?topic(view.topic):v==="quiz"?quiz():v==="verbs"?verbs():v==="conj"?conjPage():v==="cards"?cards():v==="exam"?exam():v==="miss"?miss():v==="ae"?aePage():v==="listen"?listen():v==="build"?build():v==="voice"?voicePage():v==="imp"?impPage():v==="dir"?dirPage():v==="uni"?uniPage():v==="edl"?edlPage():v==="tel"?telPage():v==="book"?bookPage():v==="oral"?oralPage():check();
+  app.innerHTML=v==="home"?home():v==="topic"?topic(view.topic):v==="quiz"?quiz():v==="verbs"?verbs():v==="conj"?conjPage():v==="cards"?cards():v==="gap"?gapPage():v==="exam"?exam():v==="miss"?miss():v==="ae"?aePage():v==="listen"?listen():v==="build"?build():v==="voice"?voicePage():v==="imp"?impPage():v==="dir"?dirPage():v==="uni"?uniPage():v==="edl"?edlPage():v==="tel"?telPage():v==="book"?bookPage():v==="oral"?oralPage():check();
   if(v==="quiz"&&Q.timed&&Q.i<Q.ids.length){const tm=()=>{const e=document.getElementById("tm");if(e){const s=Math.round((Date.now()-Q.t0)/1000);e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}};tm();timerId=setInterval(tm,1000)}
   if(v==="verbs"&&!D.res){const i=document.getElementById("dinp");i&&i.focus({preventScroll:true})}
 }
@@ -2342,6 +2343,81 @@ document.addEventListener("click",e=>{
   else if(d.cchk!=null)cjCheck();
   else if(d.cnext!=null){cjNew();render()}
   else if(d.cshow!=null){CJ.i=+d.cshow;CJ.mode="tablo";CJ.q="";render();scrollTo({top:0})}
+});
+/* ---------- BOŞLUK DOLDURMA ---------- */
+let GP={s:null,list:[],i:0,val:[],res:null,ok:0,n:0,title:""};
+const gnorm=t=>String(t).toLowerCase().replace(/'/g,"’").replace(/\s*’\s*/g,"’").replace(/[.!?,]/g,"").replace(/\s+/g," ").trim();
+const gbare=t=>gnorm(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"");
+const gjudge=(v,alts)=>alts.some(a=>gnorm(a)===gnorm(v))?"ok":alts.some(a=>gbare(a)===gbare(v))?"acc":"no";
+const escG=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const gitem=([s,k,j])=>k==="q"?window.GAP[s][2][j]:window.GAP[s][3][j];
+const gfill=(q)=>{const t=q[0].replace("___",q[1][0]).replace(/ \([^()]*\)/g,"");return t[0].toUpperCase()+t.slice(1)};
+const gkeys=s=>[...window.GAP[s][2].map((_,j)=>[s,"q",j]),...window.GAP[s][3].map((_,j)=>[s,"t",j])];
+const gmissList=()=>Object.keys(S.gmiss||{}).map(k=>{const [s,kk,j]=k.split(":");return [+s,kk,+j]}).filter(x=>window.GAP[x[0]]&&gitem(x));
+function gstart(list,title,s){GP={s:s??null,list,i:0,val:[],res:null,ok:0,n:0,title};render();scrollTo({top:0})}
+function gmix(n){const all=window.GAP.flatMap((_,s)=>gkeys(s));gstart(shuf(all).slice(0,n),`Karışık test · ${n} soru`)}
+function gcheck(){
+  if(GP.res)return;
+  const it=GP.list[GP.i],x=gitem(it),inputs=[...document.querySelectorAll(".gin")];
+  if(inputs.some(i=>!i.value.trim())){inputs.find(i=>!i.value.trim()).focus();return}
+  GP.val=inputs.map(i=>i.value);
+  GP.res=it[1]==="q"?[gjudge(GP.val[0],x[1])]:x[2].map((b,k)=>gjudge(GP.val[k],b[0]));
+  const right=GP.res.filter(r=>r!=="no").length;GP.ok+=right;GP.n+=GP.res.length;
+  S.gmiss=S.gmiss||{};const key=it.join(":");
+  if(right===GP.res.length)delete S.gmiss[key];else S.gmiss[key]=1;
+  GP.res.forEach(r=>reward(r!=="no"));save();render();
+}
+function gnext(){
+  GP.i++;GP.val=[];GP.res=null;
+  if(GP.i>=GP.list.length&&GP.s!=null&&GP.n){S.gbest=S.gbest||{};const p=Math.round(GP.ok/GP.n*100);S.gbest[GP.s]=Math.max(S.gbest[GP.s]||0,p);save()}
+  render();scrollTo({top:0});
+}
+const ginput=(k,len)=>{const r=GP.res?GP.res[k]:null;return `<input class="inp gin" data-k="${k}" lang="fr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Boşluk ${k+1}" value="${escG(GP.val[k]||"")}"${r?" readonly":""} style="display:inline-block;width:${Math.max(5,len+3)}ch;max-width:100%;padding:4px 8px;margin:2px;font-size:inherit;text-align:center${r?`;border-color:var(--${r==="no"?"red":"green"})`:""}">`};
+function gverdict(r,val,right,why){
+  return `<div class="fb show ${r==="no"?"bad":"ok"}" style="margin-top:10px">${r==="ok"?"<b>Doğru!</b> ":r==="acc"?"<b>Neredeyse:</b> aksan ya da kesme işaretine dikkat. Doğrusu: ":`<b>Yanlış.</b> Sen “${escG(val)}” yazdın, doğrusu şu olmalı: `}<span class="fr"><b>${right}</b></span><div style="margin-top:4px">${why}</div></div>`;
+}
+function gapRun(){
+  if(GP.i>=GP.list.length){const p=GP.n?Math.round(GP.ok/GP.n*100):0;
+    return `<div class="panel" style="text-align:center"><h2 style="margin:0">${p}%</h2><p>${GP.n} boşluğun ${GP.ok} tanesi doğru.</p><p class="note">${p>=80?"Çok iyi! Sıradaki bölüme geçebilirsin.":"Yanlışlarını tekrar çözersen pekişir."}</p>
+    <div class="row" style="justify-content:center;margin-top:12px">${gmissList().length?`<button class="btn red" data-gmiss="1">Yanlışlarımı çöz (${gmissList().length})</button>`:""}<button class="btn" data-gback="1">Bölümlere dön</button></div></div>`}
+  const it=GP.list[GP.i],x=gitem(it),sec=window.GAP[it[0]],r=GP.res;
+  const bar=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><button class="btn alt" data-gback="1">← Bölümler</button><span class="note">${GP.title} · ${GP.i+1} / ${GP.list.length}</span></div>`;
+  const acc=`<div class="row" style="margin-top:10px;gap:6px">${["é","è","ê","à","ç","î","ô","û","’"].map(c=>`<button class="chip" data-gacc="${c}">${c}</button>`).join("")}</div>`;
+  const nav=r?`<button class="btn" data-gnext="1">${GP.i+1<GP.list.length?"Sıradaki →":"Sonucu gör"}</button>`:`<button class="btn" data-gchk="1">Kontrol et</button>`;
+  if(it[1]==="q"){
+    const [a,b]=x[0].split("___"),len=Math.max(...x[1].map(t=>t.length));
+    return bar+`<div class="panel quiz"><p class="note" style="margin:0 0 8px">${sec[1]}${it[1]==="q"?" · "+x[2]:""}</p>
+     <p class="fr" style="font-size:clamp(20px,3.4vw,28px);line-height:2;margin:0">${a}${ginput(0,len)}${b}</p>${acc}
+     ${r?gverdict(r[0],GP.val[0],x[1].join(" / "),x[4])+`<div class="rule"><b>Cümle:</b> <span class="fr">${gfill(x)}</span> ${sayBtn(gfill(x))}<br><b>Türkçesi:</b> ${x[3]}</div>`:""}
+     <div class="row" style="margin-top:12px">${nav}</div></div>`;
+  }
+  const [name,segs,blanks,tr,yorum,whys]=x,full=segs[0]+blanks.map((bl,k)=>bl[0][0]+segs[k+1]).join("");
+  return bar+`<div class="panel quiz"><p class="note" style="margin:0 0 8px">${sec[1]} · Metin: ${name}</p>
+   <p class="fr" style="line-height:2.3;margin:0">${segs.map((s,k)=>s+(k<blanks.length?ginput(k,Math.max(...blanks[k][0].map(t=>t.length)))+`<span class="note"> (${blanks[k][1]})</span>`:"")).join("")}</p>${acc}
+   ${r?blanks.map((bl,k)=>gverdict(r[k],GP.val[k],bl[0].join(" / "),`${k+1}. boşluk: ${whys[k]}`)).join("")+`<div class="rule"><b>Metnin tamamı:</b> <span class="fr">${full}</span> ${sayBtn(full)}<br><b>Türkçesi:</b> ${tr}<br><b>Metnin yorumu:</b> ${yorum}</div>`:""}
+   <div class="row" style="margin-top:12px">${nav}</div></div>`;
+}
+function gapPage(){
+  const head=`<h2 style="font-size:clamp(34px,5vw,52px)">Boşluk doldurma</h2>`;
+  if(GP.list.length)return head+gapRun();
+  const best=S.gbest||{},miss=gmissList().length,groups=[...new Set(window.GAP.map(g=>g[0]))];
+  return head+`<p class="lead">Boşluğa kendin yaz. Yanlışta doğrusunu ve nedenini, metinlerde Türkçesini ve yorumunu görürsün.</p>
+  ${groups.map(g=>`<div class="sec"><h2>${g}</h2><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${window.GAP.map((sec,s)=>sec[0]!==g?"":`<button class="btn alt" data-gsec="${s}" style="text-align:left;justify-content:space-between;display:flex;gap:10px"><span>${sec[1]}</span><span class="note">${best[s]!=null?best[s]+"%":sec[2].length+sec[3].length+" soru"}</span></button>`).join("")}</div></div>`).join("")}
+  <div class="sec"><h2>Karışık</h2><p class="note">Bütün bölümlerden rastgele sorular.</p><div class="row">${[10,20,40].map(n=>`<button class="btn" data-gmix="${n}">${n} soru</button>`).join("")}${miss?`<button class="btn red" data-gmiss="1">Yanlışlarım (${miss})</button>`:""}</div></div>`;
+}
+document.addEventListener("input",e=>{if(e.target.classList?.contains("gin"))GP.val[+e.target.dataset.k]=e.target.value});
+let gfocus=null;
+document.addEventListener("focusin",e=>{if(e.target.classList?.contains("gin"))gfocus=+e.target.dataset.k});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList?.contains("gin")){e.preventDefault();if(GP.res)gnext();else gcheck()}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||view.tab!=="gap")return;const d=b.dataset;
+  if(d.gsec!=null){gstart(gkeys(+d.gsec),window.GAP[+d.gsec][1],+d.gsec)}
+  else if(d.gmix!=null)gmix(+d.gmix);
+  else if(d.gmiss!=null)gstart(shuf(gmissList()),"Yanlışlarım");
+  else if(d.gback!=null){GP.list=[];GP.res=null;render();scrollTo({top:0})}
+  else if(d.gchk!=null)gcheck();
+  else if(d.gnext!=null)gnext();
+  else if(d.gacc!=null&&!GP.res){const all=[...document.querySelectorAll(".gin")],i=all[gfocus??0]||all[0];if(!i)return;const a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+d.gacc+i.value.slice(z);GP.val[+i.dataset.k]=i.value;i.focus();i.setSelectionRange(a+1,a+1)}
 });
 const go=tab=>{stopAll();view.tab=tab;render();scrollTo({top:0})};
 
