@@ -381,6 +381,7 @@ ul.rules li.warn::before{font-weight:900}
 <script src="texts.js"></script>
 <script src="unit.js"></script>
 <script src="words.js"></script>
+<script src="forms.js"></script>
 <script>
 {
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -2475,13 +2476,68 @@ function dict(){
   SENT.forEach(x=>add(x[0],x[1],1));window.GAP.forEach(g=>g[2].forEach(q=>add(gfill(q),q[3],1)));
   return DICT=out;
 }
+/* çekimli hal → kök */
+const VTN=["şimdiki zaman","imparfait (-di/-yordu)","gelecek zaman","koşul kipi","subjonctif","emir kipi"];
+const VPERS=["je","tu","il/elle","nous","vous","ils/elles"];
+let VX=null;
+function vxAdd(map,form,hit){if(!form||form==="-")return;const k=foldTr(form);(map[k]=map[k]||[]).push([form,...hit])}
+function vx(){
+  if(VX)return VX;VX={};
+  for(const [inf,a] of Object.entries(window.VF)){
+    for(let t=0;t<6;t++)a[t+1].split(" ").forEach((f,i)=>vxAdd(VX,f,[inf,VTN[t],VPERS[i]]));
+    a[7].split(" ").forEach(f=>vxAdd(VX,f,[inf,"geçmiş ortaç (participe passé)",""]));
+    a[8].split(" ").forEach(f=>vxAdd(VX,f,[inf,"-ant hali (participe présent)",""]));
+    vxAdd(VX,inf,[inf,"mastar",""]);
+  }
+  return VX;
+}
+function lower(x){return x.toLocaleLowerCase("fr").replace(/’/g,"'")}
+function verbHits(raw){
+  const toks=lower(raw).replace(/[.!?,;]/g," ").replace(/\b(j|t|m|s|n|l|qu)'/g,"$1e ").split(/\s+/).filter(Boolean);
+  if(!toks.length||toks.length>7)return[];
+  const skip=new Set(["je","tu","il","elle","on","nous","vous","ils","elles","ne","pas","me","te","se","le","la","les","y","en","que","plus","jamais","rien"]);
+  let core=toks.filter((w,i)=>!(skip.has(w)&&i<toks.length-1));
+  if(!core.length)core=toks;
+  const find=w=>{const all=vx()[foldTr(w)]||[],ex=all.filter(h=>lower(h[0])===w);return ex.length?ex:all};
+  const main=core[core.length-1],prev=core.length>1?find(core[core.length-2]):[];
+  let hits=find(main);
+  if(!hits.length)return[];
+  if(prev.length){
+    const aux=prev.find(h=>h[3]!=null&&(h[1]==="avoir"||h[1]==="être"));
+    const part=hits.filter(h=>h[2].startsWith("geçmiş ortaç"));
+    const go=prev.find(h=>h[1]==="aller"&&(h[2]===VTN[0]||h[2]===VTN[1]));
+    if(aux&&part.length){const nm={[VTN[0]]:"passé composé (geçmiş zaman)",[VTN[1]]:"plus-que-parfait (-mişti)",[VTN[2]]:"futur antérieur",[VTN[3]]:"koşul kipinin geçmişi"}[aux[2]]||"bileşik zaman";return[[raw.trim(),part[0][1],nm,aux[3]]]}
+    if(go&&hits.some(h=>h[2]==="mastar"))return[[raw.trim(),hits.find(h=>h[2]==="mastar")[1],go[2]===VTN[0]?"yakın gelecek (futur proche)":"-ecekti",go[3]]];
+  }
+  return hits;
+}
+const bareFr=f=>lower(f).replace(/^(un |une |le |la |les |des |du |de la |l'|se |s')/,"").trim();
+function baseForms(q){
+  const rules=[[/aux$/,["al","ail","au"]],[/eux$/,["eu"]],[/(s|x)$/,[""]],[/euses?$/,["eur","eux"]],[/trices?$/,["teur"]],[/ives?$/,["if"]],[/(è)res?$/,["er"]],[/(nn|ll|tt)es?$/,[null]],[/ches?$/,["c"]],[/es?$/,[""]]];
+  const out=[];let todo=[q];
+  for(let n=0;n<2;n++){const nx=[];for(const w of todo)for(const [re,to] of rules){const m=w.match(re);if(!m)continue;for(const t of to){const c=t===null?w.slice(0,m.index+1):w.slice(0,m.index)+t;if(c.length>1&&!out.includes(c)){out.push(c);nx.push(c)}}}todo=nx}
+  return out;
+}
+function formPanel(raw){
+  const q=lower(raw.trim());if(q.length<2)return"";
+  const rows=new Map();
+  for(const [form,inf,tense,person] of verbHits(q)){if(tense==="mastar")continue;const r=rows.get(inf)||{form,list:[]};const lab=tense+(person?` · ${person}`:"");if(!r.list.includes(lab))r.list.push(lab);rows.set(inf,r)}
+  let h=[...rows].slice(0,4).map(([inf,r])=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0">${sayBtn(inf)}<div><span class="note">“${escG(r.form)}” bir fiil çekimi</span><br><span class="fr">${inf}</span> <span>— ${window.VF[inf][0]}</span><br><span class="note">${r.list.slice(0,6).join(" · ")}</span></div></div>`).join("");
+  const D=dict();
+  if(!q.includes(" ")&&!rows.size&&!D.some(x=>bareFr(x.fr)===q)){
+    for(const c of baseForms(q)){const x=D.find(x=>!x.s&&bareFr(x.fr).split(/ \/ |, /).includes(c));
+      if(x){h=`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0">${sayBtn(x.fr)}<div><span class="note">“${escG(raw.trim())}” → kök hali (çoğul ya da dişil olabilir)</span><br><span class="fr">${x.fr}</span> <span>— ${x.tr}</span></div></div>`;break}}
+  }
+  return h?`<div class="panel" style="margin-bottom:12px">${h}</div>`:"";
+}
 function cvResults(){
   const q=foldTr(CV.q.trim());
   if(!q)return `<p class="note">Fransızca ya da Türkçe bir kelime yaz. Örnek: <b>ekmek</b>, <b>partir</b>, <b>plage</b>.</p>`;
   const rank=x=>x.f===q||x.t===q?0:x.f.startsWith(q)||x.t.startsWith(q)?1:(" "+x.f+" "+x.t).includes(" "+q)?2:q.length>2&&(x.f.includes(q)||x.t.includes(q))?3:9;
   const hit=dict().map(x=>[rank(x),x]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].s-b[1].s).slice(0,40);
   const ext=`<div class="panel" style="margin-top:12px"><b>Uzun cümle mi?</b> <span class="note">Google Çeviri yeni sekmede açılır; yazdığın metin Google’a gider.</span><div class="row" style="margin-top:8px"><a class="btn alt" target="_blank" rel="noopener noreferrer" href="https://translate.google.com/?sl=tr&tl=fr&text=${encodeURIComponent(CV.q.trim())}">Türkçe → Fransızca</a><a class="btn alt" target="_blank" rel="noopener noreferrer" href="https://translate.google.com/?sl=fr&tl=tr&text=${encodeURIComponent(CV.q.trim())}">Fransızca → Türkçe</a></div></div>`;
-  return (hit.length?`<div class="panel">${hit.map(([,x])=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">${sayBtn(x.fr)}<div><span class="fr">${x.fr}</span><br><span class="note">${x.tr}</span></div></div>`).join("")}</div>`:`<p class="note">Uygulamanın sözlüğünde bulunamadı.</p>`)+ext;
+  const fp=formPanel(CV.q);
+  return fp+(hit.length?`<div class="panel">${hit.map(([,x])=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">${sayBtn(x.fr)}<div><span class="fr">${x.fr}</span><br><span class="note">${x.tr}</span></div></div>`).join("")}</div>`:(fp?"":`<p class="note">Uygulamanın sözlüğünde bulunamadı.</p>`))+ext;
 }
 function cvNew(){const p=dict().filter(x=>x.s);CV.it=p[Math.random()*p.length|0];CV.val="";CV.res=null}
 function cvPractice(){
@@ -2496,7 +2552,7 @@ function cvPractice(){
 }
 function transPage(){
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Çeviri</h2>
-  <p class="lead">Kelime ve cümle ara ya da çeviri alıştırması yap.</p>
+  <p class="lead">Kelime ve cümle ara ya da çeviri alıştırması yap. Çekimli hali de yazabilirsin: <b>vais</b>, <b>j’ai mangé</b>, <b>chevaux</b>.</p>
   <div class="chips" style="margin-bottom:12px">${[["sozluk","Sözlük"],["alis","Çeviri alıştırması"]].map(([k,t])=>`<button class="chip" data-vm="${k}" aria-pressed="${CV.mode===k}">${t}</button>`).join("")}</div>
   ${CV.mode==="sozluk"?`<input class="inp" id="cvq" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Ara: ekmek, partir…" aria-label="Sözlükte ara" value="${escG(CV.q)}"><div id="cvres" style="margin-top:10px">${cvResults()}</div>`:cvPractice()}`;
 }
