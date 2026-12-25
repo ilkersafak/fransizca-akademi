@@ -2332,7 +2332,7 @@ function cjNew(){
 }
 function cjDrill(){
   if(!CJ.d)cjNew();
-  const {i,tn,p}=CJ.d,[name,tr,ts]=window.CONJ[i],ans=ts[tn][p],who=tn===6?["tu","nous","vous"][p]:PERS[p];
+  const {i,tn,p}=CJ.d,[name,tr,ts]=window.CONJ[i],ans=ts[tn][p],who=tn===6?["tu","nous","vous"][p]:ts[tn].length===1?"il":PERS[p];
   const r=CJ.res;
   return `<div class="chips" style="margin-bottom:12px">${[["Karışık",-1],...TN.map((x,k)=>[x[0],k])].map(([t,k])=>`<button class="chip" data-ctn="${k}" aria-pressed="${k===CJ.tn}">${t}</button>`).join("")}</div>
   <div class="panel quiz"><p class="note" style="margin:0">${TN[tn][0]} · ${TN[tn][1]} · ${CJ.ok} / ${CJ.n} doğru</p>
