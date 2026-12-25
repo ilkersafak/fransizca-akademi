@@ -438,6 +438,26 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 @media(max-width:370px){#nav{left:4px;right:4px}#nav button svg,#nav button[aria-current=true] svg{width:36px;height:36px;padding:6px}#nav button{font-size:10px}}
 @media(min-width:900px){#nav{left:0;right:auto;bottom:0;border-radius:0;padding:18px 14px}body{padding-bottom:0}#nav button{justify-content:flex-start;min-height:56px}#nav button[aria-current=true] svg{transform:none}#nav button[aria-current=true]::after{display:none}}
 </style>
+<style id="ic">
+.house2{width:100%;max-width:520px;height:auto;display:block;border-radius:26px;box-shadow:var(--lift)}
+.house2 text{font-family:"Nunito",sans-serif}
+.house2 .hv{cursor:pointer;outline:none}.house2 .hv:hover .rm,.house2 .hv:focus-visible .rm{stroke:#ffb31f;stroke-width:4}.house2 .hv:active{transform:translateY(2px)}
+/* bölüm renkli sayfa başlıkları */
+main{--sec:#1597e5;--sec2:#43c4ff}
+body:has(#nav button:nth-child(2)[aria-current=true]) main{--sec:#369409;--sec2:#63d32a}
+body:has(#nav button:nth-child(3)[aria-current=true]) main{--sec:#0f82bb;--sec2:#2fbdf7}
+body:has(#nav button:nth-child(4)[aria-current=true]) main{--sec:#8a43cc;--sec2:#c07cfa}
+body:has(#nav button:nth-child(5)[aria-current=true]) main{--sec:#d13b3b;--sec2:#ff7468}
+body:has(#nav button:nth-child(6)[aria-current=true]) main{--sec:#c97f00;--sec2:#ffb938}
+body:has(#nav button:nth-child(7)[aria-current=true]) main{--sec:#b87d00;--sec2:#f5b400}
+body:has(#nav button:nth-child(8)[aria-current=true]) main{--sec:#40638c;--sec2:#6f9bcd}
+main h2.ph{position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:22px 74px 22px 18px;margin-bottom:16px;background:linear-gradient(135deg,var(--sec2),var(--sec));box-shadow:0 5px 0 var(--sec),0 18px 28px -16px var(--sec);font-size:clamp(24px,6vw,34px)!important;text-shadow:0 2px 0 rgba(0,0,0,.16)}
+main h2.ph::after{content:"";position:absolute;right:12px;bottom:-6px;width:52px;height:74px;background:rgba(255,255,255,.3);clip-path:polygon(46% 0,54% 0,54% 18%,60% 22%,64% 55%,76% 58%,76% 64%,70% 64%,98% 100%,74% 100%,64% 82%,50% 76%,36% 82%,26% 100%,2% 100%,30% 64%,24% 64%,24% 58%,36% 55%,40% 22%,46% 18%)}
+/* kelime kartı */
+.card:not(.back){background:radial-gradient(circle at 85% 12%,#ffd43b 0 34px,rgba(255,212,59,.28) 35px 48px,transparent 49px),linear-gradient(180deg,#2f7bf0,#62c6ff);color:#fff;box-shadow:0 7px 0 #1665c0,0 20px 30px -18px #1665c0}
+.card:not(.back)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;border-radius:0 0 24px 24px;background:radial-gradient(70% 100% at 25% 100%,#7bd65a 99%,transparent),radial-gradient(70% 80% at 80% 100%,#62c547 99%,transparent)}
+.card .w{font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+</style>
 </head>
 <body>
 <header>
@@ -1132,18 +1152,50 @@ function check(){
 /* ---------- AVOIR / ÊTRE SAYFASI ---------- */
 const HOUSE=[["naître",120,100,1],["mourir",240,100,1],["devenir",180,84,1],["rentrer",112,160],["passer",186,160],["tomber",250,192],["entrer",180,204],["sortir",180,297],["rester",252,252],["monter",142,226],["descendre",120,258],["revenir",4,180],["venir",4,212],["arriver",4,244],["retourner",356,180],["aller",356,212],["partir",356,244]];
 function house(){
-  return `<svg class="house" viewBox="0 0 360 304" role="img" aria-label="être ile kullanılan 17 fiilin yer aldığı ev çizimi">
-  <path d="M60 280h240" stroke="var(--line)" stroke-width="3"/>
-  <path d="M44 122L180 34l136 88z" fill="var(--red)"/><path d="M180 34l136 88h-30L180 52z" fill="#000" opacity=".12"/>
-  <rect x="66" y="120" width="228" height="160" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
-  <path d="M66 196h228" stroke="var(--line)" stroke-width="2"/>
-  <path d="M74 280h14v-14h14v-14h14v-14h14v-14h14v-14h14" fill="none" stroke="var(--ink)" stroke-width="2"/>
-  <rect x="228" y="132" width="44" height="42" fill="var(--blue2)" stroke="var(--ink)" stroke-width="2"/><path d="M250 132v42M228 153h44" stroke="var(--ink)"/>
-  <path d="M250 176v8" stroke="var(--red)" stroke-width="2" marker-end="url(#ar)"/>
-  <rect x="164" y="212" width="32" height="68" rx="3" fill="var(--blue)"/><circle cx="190" cy="248" r="2" fill="#fff"/>
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--red)"/></marker></defs>
-  <path d="M40 240h22M300 240h22" stroke="var(--red)" stroke-width="2" marker-end="url(#ar)"/>
-  ${HOUSE.map(([v,x,y,w])=>`<text data-hv="${v}" x="${x}" y="${y}" text-anchor="${x<10?"start":x>350?"end":"middle"}"${w?' class="w"':""}>${v}</text>`).join("")}
+  const K="#2b3152";
+  const bird=(x,y,k=1,o={})=>{const c=o.c||"#35b4ee",d=o.d||"#1d86c9",f=o.flip?-1:1;return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${k*f} ${k})"><path d="M-6 12v7h-4M6 12v7h4" fill="none" stroke="#f08c00" stroke-width="2.600" stroke-linecap="round"/><g fill="#ff5c5c"><circle cx="-4" cy="-15" r="4"/><circle cx="2" cy="-17" r="4.500"/><circle cx="7" cy="-13" r="3.500"/></g><circle r="15" fill="${c}" stroke="${K}" stroke-width="1.600"/><ellipse cy="6" rx="8.500" ry="6.500" fill="#fff4dc"/><ellipse cx="-13" cy="2" rx="4" ry="7" transform="rotate(30 -13 2)" fill="${d}" stroke="${K}" stroke-width="1.200"/><circle cx="-4.500" cy="-4" r="2.400" fill="${K}"/><circle cx="6.500" cy="-4" r="2.400" fill="${K}"/><circle cx="-3.800" cy="-4.800" r=".8" fill="#fff"/><circle cx="7.200" cy="-4.800" r=".8" fill="#fff"/><path d="M-1 1h9l-4.500 5.500z" fill="#ffb31f" stroke="${K}" stroke-width="1" stroke-linejoin="round"/></g>`};
+  const arr=(d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const stairs=(flip)=>`<g${flip?' transform="translate(102 0) scale(-1 1)"':""}><path d="M14 66v-9h18v-9h18v-9h18v-9h20v36z" fill="#e8b277" stroke="${K}" stroke-width="1.600" stroke-linejoin="round"/></g>`;
+  const door=x=>`<rect x="${x}" y="14" width="30" height="52" rx="3" fill="#6b4226" stroke="${K}" stroke-width="1.800"/><rect x="${x+3}" y="17" width="24" height="49" fill="#ffe9a8"/><path d="M${x+3} 17l12 6v43h-12z" fill="#b9744a" stroke="${K}" stroke-width="1.400"/><circle cx="${x+12}" cy="43" r="1.800" fill="#ffd43b"/>`;
+  const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#ffd43b"/><circle cx="${x}" cy="${y}" r="13" fill="#ffd43b" opacity=".3"/>`;
+  const case_=(x,y,c)=>`<g stroke="${K}" stroke-width="1.600"><path d="M${x+5} ${y}v-5h10v5" fill="none"/><rect x="${x}" y="${y}" width="20" height="17" rx="3" fill="${c}"/><path d="M${x+6} ${y}v17M${x+14} ${y}v17" stroke-width="1"/></g>`;
+  const S3={
+   "naître":["doğmak","#f3e3ff",bird(51,37,1,{c:"#ffd43b",d:"#f0b400"})+`<path d="M28 46l8 7 8-8 8 8 8-8 7 8 7-7q0 22-23 22T28 46z" fill="#fff" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/>`+arr("M22 24l-7-6M80 24l7-6M51 12V6","#ffb31f")],
+   "devenir":["olmak (dönüşmek)","#f3e3ff",bird(22,47,.72,{c:"#ffd43b",d:"#f0b400"})+arr("M40 42h14m-6-6l7 6-7 6","#9c36b5")+bird(76,40,1.05)],
+   "mourir":["ölmek","#e9ecf5",`<ellipse cx="33" cy="42" rx="13" ry="7" transform="rotate(-25 33 42)" fill="#fff" stroke="${K}" stroke-width="1.400"/><ellipse cx="69" cy="42" rx="13" ry="7" transform="rotate(25 69 42)" fill="#fff" stroke="${K}" stroke-width="1.400"/>`+bird(51,40,.95,{c:"#cfe8f7",d:"#a8cfe8"})+`<ellipse cx="51" cy="12" rx="13" ry="4" fill="none" stroke="#ffc800" stroke-width="3"/><path d="M14 66q4-12 18-8 8-10 20-4 12-8 22 2 14-2 15 10z" fill="#fff"/>`],
+   "monter":["yukarı çıkmak","#e0f0ff",stairs()+bird(44,26,.82)+arr("M14 40V16m-7 8l7-8 7 8","#1971c2")],
+   "descendre":["aşağı inmek","#e0f0ff",stairs(true)+bird(58,26,.82)+arr("M90 14v24m-7-8l7 8 7-8","#1971c2")],
+   "tomber":["düşmek","#e0f0ff",bird(52,34,.95,{r:135})+arr("M26 8v16M40 4v10M74 8v14","#74b5e8")+`<path d="M58 62q10-10 22-4-8 0-9 4 8-2 13 4-14 2-26-4z" fill="#ffd43b" stroke="${K}" stroke-width="1.400"/>`],
+   "rester":["kalmak","#dff7ee",`<g stroke="${K}" stroke-width="1.800"><rect x="24" y="24" width="54" height="34" rx="14" fill="#b197fc"/></g>`+bird(51,39,.9)+`<g stroke="${K}" stroke-width="1.800"><rect x="18" y="49" width="66" height="14" rx="7" fill="#9775fa"/><rect x="15" y="38" width="12" height="23" rx="6" fill="#9775fa"/><rect x="75" y="38" width="12" height="23" rx="6" fill="#9775fa"/></g>`],
+   "passer":["geçmek, uğramak","#dff7ee",`<g stroke="${K}" stroke-width="1.600"><rect x="34" y="8" width="34" height="30" rx="3" fill="#9bdcff"/><path d="M51 8v30M34 23h34" fill="none"/></g>`+bird(56,46,.9)+`<path d="M8 52h24" stroke="#0b7285" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>`+arr("M80 52h14m-6-6l7 6-7 6","#0b7285")],
+   "rentrer":["eve dönmek","#dff7ee",door(62)+bird(36,45,.9)+`<path d="M22 8a11 11 0 1 0 12 16 13 13 0 0 1-12-16z" fill="#ffd43b"/>`+arr("M50 58h10m-4-4l5 4-5 4","#0b7285")],
+   "entrer":["girmek","#fff0d9",door(96)+bird(58,45,1)+arr("M24 46h16m-7-7l8 7-8 7","#2f9e44")],
+   "sortir":["(dışarı) çıkmak","#fff0d9",door(30)+sun(132,20)+bird(88,45,1)+arr("M112 46h18m-7-7l8 7-8 7","#e8590c")],
+   "venir":["gelmek","#e3f8dc",bird(48,38,1.12)+`<g stroke="${K}" stroke-width="1.400"><path d="M66 8h26a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H76l-7 6 2-6h-5a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5z" fill="#fff"/></g><text x="79" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="${K}">ici !</text>`],
+   "arriver":["varmak","#e3f8dc",`<path d="M78 66V10" stroke="${K}" stroke-width="2.500"/><path d="M78 10h18v14H78z" fill="#fff" stroke="${K}" stroke-width="1.400"/><path d="M78 10h6v5h-6zM90 10h6v5h-6zM84 15h6v4h-6zM78 19h6v5h-6zM90 19h6v5h-6z" fill="${K}"/>`+bird(46,43,.95)+case_(12,45,"#ff922b")],
+   "revenir":["geri gelmek","#e3f8dc",arr("M62 14H34a17 17 0 0 0-17 17v5m-7-7l7 8 7-8","#2f9e44")+bird(60,43,1,{flip:1})],
+   "aller":["gitmek","#ffe8db",`<path d="M76 66V16" stroke="#8a5a34" stroke-width="5"/><path d="M58 14h30l9 8-9 8H58z" fill="#ffd43b" stroke="${K}" stroke-width="1.600"/><text x="74" y="26" text-anchor="middle" font-size="10" font-weight="900" fill="${K}">Paris</text>`+bird(34,44,1)],
+   "partir":["ayrılmak, yola çıkmak","#ffe8db",`<path d="M62 24l30-10q6-1 4 4L70 32l-2 9-5 1-1-10-10-5 5-3z" fill="#fff" stroke="${K}" stroke-width="1.400" stroke-linejoin="round"/><path d="M14 30q18-14 34-10" fill="none" stroke="#e8590c" stroke-width="2.500" stroke-dasharray="3 5" stroke-linecap="round"/>`+bird(34,45,.95)+case_(56,46,"#845ef7")],
+   "retourner":["geri gitmek","#ffe8db",arr("M28 24a26 26 0 0 1 46 0m1-12l-1 13-13-2","#e8590c")+bird(51,44,.95,{flip:1})]
+  };
+  const room=(v,x,y,w=102)=>{const [tr,bg,art]=S3[v],m=w/2;return `<g class="hv" data-hv="${v}" tabindex="0" role="button" aria-label="${v}: ${tr}" transform="translate(${x} ${y})"><rect class="rm" width="${w}" height="108" rx="14" fill="${bg}" stroke="${K}" stroke-width="2.200"/><g transform="translate(${m-(w>102?78:51)} 0)">${art}</g><rect x="4" y="69" width="${w-8}" height="35" rx="10" fill="#fff"/><text x="${m}" y="85" text-anchor="middle" font-size="14" font-weight="900" fill="${K}">${v}</text><text x="${m}" y="98" text-anchor="middle" font-size="${tr.length>16?8:9.500}" font-weight="800" fill="#59607c">${tr}</text></g>`};
+  const row=(a,y)=>a.map((v,i)=>room(v,21+i*108,y)).join("");
+  const head=(y,t,c)=>`<rect x="70" y="${y}" width="220" height="24" rx="12" fill="${c}" stroke="#fff" stroke-width="2"/><text x="180" y="${y+16.500}" text-anchor="middle" font-size="12.500" font-weight="900" fill="#fff">${t}</text>`;
+  const tree=(x,y)=>`<rect x="${x-3}" y="${y}" width="6" height="22" fill="#a5673f"/><circle cx="${x}" cy="${y-4}" r="13" fill="#4cbb3f"/>`;
+  return `<svg class="house2" viewBox="0 0 360 1070" role="group" aria-label="être ile kullanılan 17 fiilin yer aldığı ev">
+  <defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8f7"/><stop offset=".4" stop-color="#bfe6ff"/></linearGradient></defs>
+  <rect width="360" height="1070" rx="26" fill="url(#hsky)"/>${sun(36,38)}<g fill="#fff"><circle cx="300" cy="36" r="13"/><circle cx="318" cy="30" r="17"/><circle cx="335" cy="38" r="11"/><rect x="298" y="37" width="40" height="12"/></g>
+  <rect x="270" y="52" width="28" height="70" fill="#c2553f" stroke="${K}" stroke-width="2.500"/><rect x="265" y="46" width="38" height="12" rx="3" fill="#8f3b2c" stroke="${K}" stroke-width="2.500"/>
+  <path d="M4 140L180 20l176 120q4 6-6 6H10q-10 0-6-6z" fill="#ff5c5c" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="180" cy="90" r="20" fill="#ffe9a8" stroke="${K}" stroke-width="2.500"/><path d="M180 70v40M160 90h40" stroke="${K}" stroke-width="2"/>
+  <rect x="12" y="140" width="336" height="606" rx="10" fill="#c98d55" stroke="${K}" stroke-width="3"/>
+  ${head(150,"Doğum ve değişim","#8e2fa8")}${row(["naître","devenir","mourir"],180)}
+  ${head(298,"Yukarı ve aşağı","#1864ab")}${row(["monter","descendre","tomber"],328)}
+  ${head(446,"Kalmak, geçmek, dönmek","#0b7285")}${row(["rester","passer","rentrer"],476)}
+  ${head(594,"Girmek ve çıkmak","#c2571a")}${room("entrer",21,624,156)}${room("sortir",183,624,156)}
+  <path d="M0 760q90-22 180 0t180-2v286a26 26 0 0 1-26 26H26a26 26 0 0 1-26-26z" fill="#8ce06b"/>${tree(10,742)}${tree(350,742)}
+  ${head(766,"Gelme fiilleri","#2b8a3e")}${row(["venir","arriver","revenir"],796)}
+  ${head(916,"Gitme fiilleri","#d9480f")}${row(["aller","partir","retourner"],946)}
   </svg>`;
 }
 function aeResult(k){
@@ -3210,5 +3262,7 @@ h?.ready?h.ready(start):start(h?.data??{});
 </body>
 </html>
 <script src="tap.js"></script>
+
+<script>(()=>{const m=document.querySelector("main"),f=()=>{if(m.querySelector(".home,.quiz"))return;const h=m.querySelector("h2");if(h&&!h.classList.contains("ph"))h.classList.add("ph")};new MutationObserver(f).observe(m,{childList:true,subtree:true});f()})()</script>
 
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")</script>
