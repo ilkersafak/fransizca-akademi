@@ -2306,7 +2306,7 @@ const TN=[["Şimdiki zaman","Présent","yapıyorum, yaparım"],["Geçmiş zaman"
 const PERS=["je","tu","il / elle","nous","vous","ils / elles"];
 let CJ={i:0,q:"",mode:"tablo",tn:-1,d:null,res:null,val:"",ok:0,n:0,all:false};
 const fold=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'");
-const spoken=f=>f.replace(/\/elles?/,"").replace("(e)(s)","").replace(/\(e\)/g,"");
+const spoken=f=>f.replace(/\/elles?/,"").replace("(e)(s)","").replace("(es)","").replace(/\(e\)/g,"");
 const tenseSay=forms=>forms.map(spoken).join(", ")+".";
 function cjList(){
   const q=fold(CJ.q.trim());
@@ -2347,7 +2347,7 @@ function cjAccept(form){
   let v=[form];
   if(form.includes("il/elle"))v=[form.replace("il/elle","il"),form.replace("il/elle","elle")];
   if(form.includes("ils/elles"))v=[form.replace("ils/elles","ils"),form.replace("ils/elles","elles")];
-  v=v.flatMap(x=>x.includes("(e)(s)")?["","e","s","es"].map(e=>x.replace("(e)(s)",e)):x.includes("(e)s")?["s","es"].map(e=>x.replace("(e)s",e)):x.includes("(e)")?["","e"].map(e=>x.replace("(e)",e)):[x]);
+  v=v.flatMap(x=>x.includes("(e)(s)")?["","e","s","es"].map(e=>x.replace("(e)(s)",e)):x.includes("(es)")?["","es"].map(e=>x.replace("(es)",e)):x.includes("(e)s")?["s","es"].map(e=>x.replace("(e)s",e)):x.includes("(e)")?["","e"].map(e=>x.replace("(e)",e)):[x]);
   return v.concat(v.map(x=>x.replace(/^(j’|je |tu |il |elle |nous |vous |ils |elles )/,"")));
 }
 function cjCheck(){
