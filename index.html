@@ -381,6 +381,7 @@ ul.rules li.warn::before{font-weight:900}
 <script src="texts.js"></script>
 <script src="unit.js"></script>
 <script src="words.js"></script>
+<script src="more.js"></script>
 <script src="forms.js"></script>
 <script src="dlg2.js"></script>
 <script>
@@ -889,7 +890,7 @@ function topic(id){
   return `<button class="back" data-tab="home">← Tüm konular</button>
   <h2 style="font-size:clamp(34px,5vw,52px)">${t.t}</h2>
   <p class="lead">${t.lead}</p>
-  <div class="row"><button class="btn red" data-quiz="${id}">Mini testi başlat · ${t.qs.length} soru</button>${id==="irr"||id==="er"?`<button class="btn alt" data-tab="verbs">Fiil antrenmanına geç</button>`:""}${id==="voc"?`<button class="btn alt" data-tab="cards">Kelime kartlarına geç</button>`:""}</div>
+  <div class="row"><button class="btn red" data-quiz="${id}">Testi başlat · ${quizSize(t)} soru (havuzda ${t.qs.length})</button>${id==="irr"||id==="er"?`<button class="btn alt" data-tab="verbs">Fiil antrenmanına geç</button>`:""}${id==="voc"?`<button class="btn alt" data-tab="cards">Kelime kartlarına geç</button>`:""}</div>
   ${t.table?`<div class="sec"><h2>Tablo</h2><div class="scroll"><table><thead><tr>${t.table.h.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${t.table.r.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="fr"':""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`:""}
   ${t.verbs?`<div class="sec"><h2>Çekim tablosu (avoir dahil)</h2>${verbTable()}</div>`:""}
   <div class="sec"><h2>Akılda tut</h2><ul class="rules">${t.rules.map(r=>`<li${r[1]?' class="warn"':""}>${r[0]}</li>`).join("")}</ul>
@@ -917,12 +918,13 @@ function quiz(){
   <div class="q">${q.q.replace(/___/g,"<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>")}</div>
   <div class="qhint">${a==null?"Doğru seçeneği işaretle. Klavyede 1–4 tuşlarını da kullanabilirsin.":"&nbsp;"}</div>
   <div class="opts">${o.map((x,i)=>`<button class="opt${a!=null?(x===q.a?" ok":x===a?" bad":""):""}" data-ans="${i}"${a!=null?" disabled":""}><kbd>${i+1}</kbd><span>${x}</span></button>`).join("")}</div>
-  <div class="fb ${a!=null?"show "+(a===q.a?"ok":"bad"):""}">${a==null?"":(a===q.a?"<b>Doğru!</b>":`<b>Yanlış.</b> Senin seçimin: <s>${a}</s> · Doğrusu: <b>${q.a}</b>`)+`<div class="rule"><b>Kural:</b> ${q.e}</div>${trBox(q)}<span class="row" style="margin-top:10px">${sayBtn(q.q.includes("___")?q.q.replace("___",q.a).replace(/\(.*?\)/g,""):q.a)}<button class="btn" data-next autofocus>${Q.i+1<Q.ids.length?"Sonraki soru":"Sonucu gör"} →</button></span>`}</div></div>`;
+  <div class="fb ${a!=null?"show "+(a===q.a?"ok":"bad"):""}">${a==null?"":(a===q.a?"<b>Doğru!</b>":`<b>Yanlış.</b> Senin seçimin: <s>${a}</s> · Doğrusu: <b>${q.a}</b>`)+`<div class="rule"><b>Kural:</b> ${q.e}</div>${trBox(q)}<span class="row" style="margin-top:10px">${sayBtn(FRO[q.id]||(q.q.includes("___")?q.q.replace("___",q.a).replace(/\(.*?\)/g,""):q.a))}<button class="btn" data-next autofocus>${Q.i+1<Q.ids.length?"Sonraki soru":"Sonucu gör"} →</button></span>`}</div></div>`;
 }
 function answer(i){
   if(Q.ans!=null)return;
   const id=Q.ids[Q.i],q=getQ(id);Q.ans=Q.opts[Q.i][i];
   reward(Q.ans===q.a);
+  (S.seen=S.seen||{})[id]=(S.seen[id]||0)+1;
   if(Q.ans===q.a){Q.ok++;delete S.miss[id]}else S.miss[id]=(S.miss[id]||0)+1;
   if(Q.i+1>=Q.ids.length&&Q.topic){S.best[Q.topic]=Math.max(S.best[Q.topic]||0,Q.ok/Q.ids.length)}
   save();render();document.querySelector("[data-next]")?.focus();
@@ -2522,6 +2524,12 @@ document.addEventListener("click",e=>{
   else if(d.tacc!=null&&!TZ.res&&!TZ.shown){const i=document.querySelectorAll(".tin")[tfocus];if(!i)return;const a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+d.tacc+i.value.slice(z);TZ.val[tfocus]=i.value;i.focus();i.setSelectionRange(a+1,a+1)}
 });
 
+/* ---------- ek soru havuzu ---------- */
+for(const [id,list] of Object.entries(window.MORE||{})){const t=byId(id);if(!t)continue;for(const [q,a,o,e,fr,tr] of list){const i=t.qs.length;t.qs.push([q,a,o,e]);(TRX[id]=TRX[id]||[])[i]=tr;if(fr)FRO[id+":"+i]=fr}}
+const quizSize=t=>/^[uk]_/.test(t.id)?20:t.id==="edl"||t.id==="uni"?t.qs.length:Math.min(15,t.qs.length);
+/* önce en az görülen sorular: her testte farklı sorular gelsin */
+function topicQuiz(id){const t=byId(id),seen=S.seen||{},all=t.qs.map((_,i)=>qid(t.id,i));startQuiz(shuf(all).sort((a,b)=>(seen[a]||0)-(seen[b]||0)).slice(0,quizSize(t)),t.t);Q.src=id}
+
 /* ---------- ÇEVİRİ ---------- */
 let CV={mode:"sozluk",q:"",dir:"trfr",it:null,val:"",res:null};
 let DICT=null;
@@ -2741,7 +2749,7 @@ document.addEventListener("click",e=>{
   if(d.ucards!=null){C=C||{cat:"hepsi",i:0,flip:false,dir:"tr",list:shuf(W)};C.cat="üniversite";C.i=0;C.flip=false}
   if(d.tab){if(d.tab==="topic"&&Q){view.topic=Q.topic;if(OWN[Q.topic]){go(OWN[Q.topic]);return}}go(d.tab);return}
   if(d.open){if(OWN[d.open]){go(OWN[d.open]);return}view.topic=d.open;go("topic");return}
-  if(d.quiz){const t=byId(d.quiz),all=t.qs.map((_,i)=>qid(t.id,i));startQuiz(/^[uk]_/.test(t.id)&&all.length>25?shuf(all).slice(0,20):all,t.t);return}
+  if(d.quiz){topicQuiz(d.quiz);return}
   if(d.exam){startQuiz(examIds(+d.exam),"Karışık test",true);return}
   if(d.lexam){hearNew();go("hear");return}
   if(d.hplay!=null){E.kt=HR.k;ePlay();if(!HR.played){HR.played=true;render()}return}
@@ -2754,7 +2762,7 @@ document.addEventListener("click",e=>{
   if(d.clearyes!=null){S.miss={};save();render();return}
   if(d.ans!=null){answer(+d.ans);return}
   if(d.next!=null){Q.i++;Q.ans=null;render();return}
-  if(d.again!=null){startQuiz(Q.ids,Q.title,Q.timed);return}
+  if(d.again!=null){if(Q.src)topicQuiz(Q.src);else startQuiz(Q.ids,Q.title,Q.timed);return}
   if(d.exit!=null){stopAll();if(Q.bk){go("book");return}if(OWN[Q.topic]){go(OWN[Q.topic]);return}if(Q.topic)view.topic=Q.topic;go(Q.topic?"topic":"home");return}
   if(d.aego!=null){const o=TREE[AE.node].o[+d.aego];AE.hist=(AE.hist||[]).concat(AE.node);AE.path=AE.path.concat(o[0]);AE.node=o[2];render();return}
   if(d.aeback!=null){if(AE.hist?.length){AE.node=AE.hist.pop();AE.path=AE.path.slice(0,-1)}render();return}
@@ -3094,5 +3102,6 @@ h?.ready?h.ready(start):start(h?.data??{});
 </script>
 </body>
 </html>
+<script src="tap.js"></script>
 
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")</script>
