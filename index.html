@@ -370,6 +370,58 @@ ul.rules li.warn::before{font-weight:900}
 @media(max-width:560px){.brand b{font-size:15px}.stats{gap:9px}.brand svg{width:34px;height:34px}}
 @media(max-width:400px){.brand b{display:none}}
 </style>
+<style id="v2">
+:root{--bg:light-dark(#f3f6fc,#0f181e);--card:light-dark(#fff,#18272d);--line:light-dark(#e6eaf2,#2b3b43);--ink:light-dark(#1f2740,#f1f7fb);--mute:light-dark(#646d85,#9fb3bd);
+--lift:0 2px 3px light-dark(rgba(25,40,90,.06),rgba(0,0,0,.25)),0 14px 28px -16px light-dark(rgba(25,40,90,.28),rgba(0,0,0,.7))}
+header{background:var(--card);border-bottom:0;box-shadow:0 6px 20px -16px rgba(20,32,60,.5)}
+@media(max-width:560px){.brand b{display:block;font-size:14px;line-height:1.12;color:var(--ink)}.brand{gap:8px}}
+.stats{gap:7px}.stat1,.prog{background:var(--bg);border-radius:99px;padding:3px 9px;min-height:34px}.stat1{font-size:15px}.stat1 svg{width:18px;height:18px}.ring{width:22px;height:22px}
+body:has(.home) .sub{display:none}
+.sub{border:0;background:transparent}.sub button[aria-current=true]{background:var(--card);border-color:transparent;box-shadow:var(--lift)}
+.guide2{gap:12px}.guide2 .btn{min-height:44px;margin:0;background:var(--card);color:var(--ink);border:0;box-shadow:var(--lift);border-radius:99px}
+/* karşılama */
+.hero2{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(180deg,#2f7bf0,#62c6ff);box-shadow:0 20px 36px -20px rgba(35,100,220,.75);padding:18px 16px 14px;margin-bottom:18px;color:#fff}
+.hero2 .sky{position:absolute;left:0;right:0;bottom:74px;width:100%;height:118px}
+.h2t{position:relative;display:flex;gap:12px;align-items:center;min-height:190px;align-items:flex-start}
+.h2t svg{width:76px;height:76px;flex:none;background:#fff;border-radius:50%;padding:6px;box-shadow:0 6px 0 rgba(10,50,130,.22)}
+.h2t b{display:block;font:900 28px/1.2 var(--serif);margin-top:8px;text-shadow:0 2px 0 rgba(10,50,130,.22)}.h2t p{margin:2px 0 0;font-size:14px;line-height:1.4;max-width:190px;font-weight:800}
+.cont{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:20px;background:#fff;color:#1f2740;text-align:left;padding:12px 12px 12px 16px;font:900 18px/1.25 var(--serif);box-shadow:0 6px 0 rgba(10,50,130,.25)}
+.cont small{display:block;font-size:11px;letter-spacing:.09em;color:#3c8500}.cont i{flex:none;width:48px;height:48px;border-radius:50%;background:#58cc02;box-shadow:0 4px 0 #46a302;color:#fff;font-style:normal;display:grid;place-items:center;padding-left:3px}
+.cont:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(10,50,130,.25)}
+/* renkli kutular */
+.quick{gap:12px}
+.quick button,.quick button:nth-child(n){border:0;border-radius:22px;color:#fff;padding:14px 4px 12px;gap:8px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.18);background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 5px 0 var(--d),0 14px 22px -14px var(--d)}
+.quick button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--d)}
+.quick button:nth-child(1){--a:#43c4ff;--b:#1597e5;--d:#0f78b8}.quick button:nth-child(2){--a:#b18cff;--b:#8257e6;--d:#6440bd}.quick button:nth-child(3){--a:#ffb938;--b:#f58a07;--d:#c46c00}
+.quick button:nth-child(4){--a:#6fdd2c;--b:#3fae00;--d:#318800}.quick button:nth-child(5){--a:#ff7eb6;--b:#e84a8f;--d:#b8336d}.quick button:nth-child(6){--a:#ff7468;--b:#e83b3b;--d:#b52b2b}
+.quick svg,.quick button:nth-child(n) svg{width:44px;height:44px;padding:9px;border-radius:50%;background:rgba(255,255,255,.26)}
+.quick svg *{fill:#fff}
+/* bölüm başlığı ve yol */
+.unit{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 16px;background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 65%);box-shadow:0 16px 28px -18px rgba(0,0,0,.6);margin-top:30px}
+.unit>div{flex:1;position:relative}.unit h2{font-size:23px}.unit .ubar{height:10px;max-width:190px;margin:10px 0 5px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden}.unit .ubar i{display:block;height:100%;background:#ffd23f;border-radius:9px}.unit b{font-size:13px}
+.unit .mark{width:104px;height:82px;flex:none;fill:rgba(255,255,255,.34);margin:-4px -4px -18px 0;align-self:flex-end}
+.trail{padding-top:24px}
+.node .disc{box-shadow:inset 0 -6px 0 var(--cd),inset 0 3px 0 rgba(255,255,255,.3),0 10px 16px -10px var(--cd)}
+.node.todo .disc{background:var(--card);color:light-dark(#b4bccd,#66808c);box-shadow:inset 0 -6px 0 var(--line),var(--lift)}
+.node .rg circle{stroke-width:6}
+.trail li>span{font-weight:900;color:var(--ink)}
+/* kartlar */
+.panel,.topic,.check label,.steps li{border:0;box-shadow:var(--lift);background:var(--card);border-radius:22px}
+.chip,.tile,.ortile,.acc button{border-width:1px;border-bottom-width:3px}
+.btn{border-radius:18px;min-height:50px}
+/* test ekranı */
+.q{background:var(--card);border-radius:24px;padding:26px 18px;text-align:center;box-shadow:var(--lift);margin:4px 0 16px;border-top:6px solid #1cb0f6}
+.opt{border:0;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line),var(--lift);min-height:60px}
+.opt kbd{border:0;background:light-dark(#e6f4ff,#16374a);color:var(--bt);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;flex:none}
+.opt.ok{background:var(--okbg);box-shadow:0 0 0 2px var(--green) inset,0 4px 0 var(--gd)}.opt.ok kbd{background:var(--green);color:#fff}
+.opt.bad{background:var(--badbg);box-shadow:0 0 0 2px var(--red) inset,0 4px 0 #c83232}.opt.bad kbd{background:var(--red);color:#fff}
+.fb .rule,.fb div{border-color:transparent}
+/* alt menü */
+#nav{background:var(--card);border-top:0;box-shadow:0 -10px 28px -18px rgba(20,32,60,.45)}
+#nav button{border:0;border-radius:16px;gap:3px}#nav button svg{width:23px;height:23px}
+#nav button[aria-current=true]{background:linear-gradient(160deg,#43c4ff,#1597e5);color:#fff;box-shadow:0 4px 0 #0f78b8}
+#nav button[aria-current=true] svg,#nav button[aria-current=true] svg *{fill:#fff}
+</style>
 </head>
 <body>
 <header>
@@ -877,14 +929,23 @@ function top(){
 /* ---------- SAYFALAR ---------- */
 const HG=[["Temeller","Her şeyin üstüne kurulduğu üç başlık.",["art","voc","ae"]],["Fiiller ve gramer","Notlarındaki çalışma sırasıyla.",["er","irr","qui","cod","comp","lieu","conj","int"]],["Ek gramer konuları","y ve en, imparfait, olumsuz cümle, passé composé.",["yen","impf","neg","pc"]],["Yazma","Emir kipi, yol tarifi ve dinlemeler.",["imp","dir","tel"]],["Genel tekrar","Karışık tekrar için.",["ex"]]];
 function lbl(t,id){return t.n==="Son"?"Genel tekrar":t.n.startsWith("Temel")?t.n:t.n==="Yazılı"?"Yazma":t.n==="Édito"?"Édito A1 · Ünite 10":"Adım "+(ORDER.filter(x=>/^\d/.test(byId(x).n)).indexOf(id)+1)}
+const SKY=()=>`<svg class="sky" viewBox="0 0 360 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="300" cy="30" r="17" fill="#ffd66b"/><g fill="#fff" opacity=".85"><path d="M34 34h40a9 9 0 0 0-4-15 14 14 0 0 0-24-3 10 10 0 0 0-12 18z"/><path d="M196 22h30a7 7 0 0 0-4-11 11 11 0 0 0-18-1 7 7 0 0 0-8 12z"/></g><g fill="#ffffff" opacity=".42"><path d="M0 120V84h22V70h18v14h14V60l12-10 12 10v60zM92 120V78h30V66h26v54zM262 120V72h18V58h10v14h16v48zM312 120V82h22V68h26v52z"/></g><g fill="#fff"><path d="M208 16h4v16h-4zM206 32h8l4 30h-16zM200 62h20v5h-20zM201 67h18l9 29h-36zM188 96h44v6h-44zM190 102h12l-6 18h-16zM218 102h12l10 18h-16z"/><path d="M200 120q10-20 20 0z" fill="#8fd0ff"/></g><path d="M0 120v-8q45-14 90-4t90 2 90-6 90 6v10z" fill="#7bd65a"/></svg>`;
+const MARK=[
+ `M46 4h4v14h-4zM44 18h8l3 22H41zM37 40h22v4H37zM38 44h20l9 28h-9q-10-18-20 0h-9z`,
+ `M20 72V24h56v48H60V52q-12-20-24 0v20zM16 16h64v8H16z`,
+ `M26 72V14h16v58zM54 72V14h16v58zM42 34h12v38H42zM48 44a7 7 0 1 0 .1 0z`,
+ `M48 6l3 10q14 6 14 24H31q0-18 14-24zM22 72V44h52v28H56V58q-8-12-16 0v14zM14 72V40q8-14 16 0v32zM66 72V40q8-14 16 0v32z`,
+ `M2 40h92v10h-8v22H74q0-18-13-18t-13 18q0-18-13-18T22 72H10V50H2zM14 26h6v14h-6zM76 26h6v14h-6z`];
 function home(){
   const nx=ORDER.find(id=>(S.best[id]||0)<.8)||"ex",m=Object.keys(S.miss).length;
   const COL=[["#58cc02","#46a302","#2f7000"],["#1cb0f6","#1690cb","#0f6a96"],["#ce82ff","#a560d6","#7a3fa6"],["#ff9600","#d97f00","#a35f00"],["#ff4b4b","#d63a3a","#b32424"]];
   let started=false;
   const units=HG.map(([h,d,ids],u)=>{const [c,cd,cb]=COL[u%COL.length],done=ids.filter(id=>(S.best[id]||0)>=.8).length;
-    return `<section><div class="unit" style="background:${cb}"><div><small>Bölüm ${u+1}</small><h2>${h}</h2></div><b>${done}/${ids.length}</b></div><ul class="trail">${ids.map(id=>{const t=byId(id),b=S.best[id]||0,isNext=!started&&id===nx;if(isNext)started=true;
+    return `<section><div class="unit" style="background:${cb}"><div><small>Bölüm ${u+1}</small><h2>${h}</h2><div class="ubar"><i style="width:${done/ids.length*100}%"></i></div><b>${done} / ${ids.length} konu</b></div><svg class="mark" viewBox="0 0 96 76" aria-hidden="true"><path d="${MARK[u%MARK.length]}"/></svg></div><ul class="trail">${ids.map(id=>{const t=byId(id),b=S.best[id]||0,isNext=!started&&id===nx;if(isNext)started=true;
       return `<li>${isNext?'<div class="start">BAŞLA</div>':""}<button class="node${b>=.8?" done":b>0||isNext?"":" todo"}" style="--c:${c};--cd:${cd}" data-open="${id}" aria-label="${t.t}, ${Math.round(b*100)}%">${b>0||isNext?`<svg class="rg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" stroke="var(--line)"/><circle cx="42" cy="42" r="38" stroke="${b>=.8?"#ffc800":c}" stroke-dasharray="${b*239} 239"/></svg>`:""}<span class="disc">${b>=.8?ICO.check:ICO.star}</span></button><span>${t.t}<small>${t.qs.length} soru${b?" · "+Math.round(b*100)+"%":""}</small></span></li>`}).join("")}</ul></section>`}).join("");
-  return `<div class="home"><div class="hello">${MASCOT()}<div class="bubble"><b lang="fr">Bonjour !</b><br>${S.day===dayKey()?"Bugünkü serin tamam. Bir konu daha?":"Bugün bir soru çöz, serini başlat."}</div></div>
+  const tot=ORDER.filter(id=>(S.best[id]||0)>=.8).length,go=nx==="ex"?'data-tab="sinav"':`data-open="${nx}"`;
+  return `<div class="home"><div class="hero2">${SKY()}<div class="h2t">${MASCOT()}<div><b lang="fr">Bonjour !</b><p>${S.day===dayKey()?"Bugünkü serin tamam. Bir konu daha?":"Bugün bir soru çöz, serini başlat."}</p></div></div>
+  <button class="cont" ${go}><span><small>SIRADAKİ DERS</small>${nx==="ex"?"Büyük sınav":byId(nx).t}</span><i>▶</i></button></div>
   <div class="quick"><button data-tab="oral">${ICO.szl}Konuşma</button><button data-tab="tel">${ICO.ses}Diyaloglar</button><button data-lexam="20">${ICO.sin}Dinleme</button><button data-tab="book">${ICO.book}Édito A1·A2</button><button data-tab="sinav">${ICO.bolt.replace("currentColor","#e0a800")}Sınavlar</button><button data-tab="miss">${ICO.fire.replace("currentColor","#ff4b4b")}Hatalar (${m})</button></div>
   ${units}</div>`;
 }
