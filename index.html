@@ -345,21 +345,23 @@ ul.rules li.warn::before{font-weight:900}
 .unit small{display:block;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .unit h2{font-size:21px}
 .unit b{font-size:14px;font-weight:900;flex:none}
-.trail{list-style:none;margin:0;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:14px}
-.trail li{display:flex;flex-direction:column;align-items:center;text-align:center;width:170px}
-.node{position:relative;width:86px;height:80px;border:0;background:none;padding:0;display:grid;place-items:center}
-.node .disc{width:66px;height:60px;border-radius:50%;display:grid;place-items:center;font:900 24px/1 var(--serif);color:#fff;background:var(--c);box-shadow:0 7px 0 var(--cd);transition:transform .08s,box-shadow .08s}
-.node:active .disc{transform:translateY(7px);box-shadow:none}
-.node .disc svg{width:32px;height:32px}
-.node.todo .disc{background:light-dark(#e5e5e5,#37464f);box-shadow:0 7px 0 light-dark(#b7b7b7,#26343a);color:light-dark(#6f6f6f,#9fb3bd)}
-.node.done .disc{background:var(--gold);box-shadow:0 7px 0 var(--goldd);color:#5a4300}
-.node .rg{position:absolute;inset:-4px -1px 0;width:88px;height:84px;transform:rotate(-90deg);pointer-events:none}
+.trail{list-style:none;margin:0;padding:20px 0 4px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:24px 8px}
+.trail li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:calc((100% - 16px)/3)}
+.node{position:relative;width:84px;height:84px;flex:none;border:0;background:none;padding:0;display:grid;place-items:center}
+.node .disc{position:absolute;left:11px;top:11px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:inset 0 -5px 0 var(--cd);transition:transform .08s}
+.node:active .disc{transform:scale(.94)}
+.node .disc svg{width:30px;height:30px;margin-bottom:4px}
+.node.todo .disc{background:light-dark(#e5e5e5,#37464f);box-shadow:inset 0 -5px 0 light-dark(#c4c4c4,#26343a);color:light-dark(#6f6f6f,#9fb3bd)}
+.node.done .disc{background:var(--gold);box-shadow:inset 0 -5px 0 var(--goldd);color:#5a4300}
+.node .rg{position:absolute;left:0;top:0;width:84px;height:84px;transform:rotate(-90deg);pointer-events:none}
 .node .rg circle{fill:none;stroke-width:6;stroke-linecap:round}
-.trail li span{font-weight:800;font-size:14px;line-height:1.25;margin-top:10px}
-.trail li span small{display:block;color:var(--mute);font-weight:700}
-.start{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:5px 14px;color:var(--gt);font:900 14px var(--serif);margin-bottom:8px;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.start{animation:none}}
+.trail li>span{font-weight:800;font-size:13px;line-height:1.3;margin-top:8px;overflow-wrap:anywhere;hyphens:auto}
+.trail li>span small{display:block;color:var(--mute);font-weight:700}
+.start{position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:1;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:2px 10px;color:var(--gt);font:900 12px var(--serif);white-space:nowrap}
+.guide2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 14px;max-width:640px}
+.guide2 .btn{min-width:0;padding-left:6px;padding-right:6px;font-size:14px;white-space:nowrap;justify-content:center}
+.exrow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.exrow .topic{min-height:0}
 @media(max-width:560px){.brand b{font-size:15px}.stats{gap:9px}.brand svg{width:34px;height:34px}}
 @media(max-width:400px){.brand b{display:none}}
 </style>
@@ -845,8 +847,8 @@ const curStreak=()=>S.day===dayKey()||S.day===dayKey(-1)?S.streak||0:0;
 function reward(ok){if(S.day!==dayKey()){S.streak=S.day===dayKey(-1)?(S.streak||0)+1:1;S.day=dayKey()}if(ok)S.xp=(S.xp||0)+10}
 
 /* ---------- ÜST ---------- */
-const GROUPS=[["home","Yol",["home","guide"]],["book","Édito",["book"]],["szl","Konuş",["day","oral","hear","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","trans","build"]],["yaz","Yazma",["dir"]],["sin","Test",["gap","tense","exam","miss","check"]],["ses","Ses",["voice"]]];
-const LBL={day:"Bir günümüz",hear:"Dinle ve cevapla",home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",gap:"Boşluk doldurma",tense:"Metinde zamanlar",trans:"Çeviri",guide:"Nerede ne var?",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
+const GROUPS=[["home","Yol",["home","guide"]],["book","Édito",["book"]],["szl","Konuş",["day","oral","hear","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","trans","build"]],["yaz","Yazma",["dir"]],["sin","Sınav",["sinav","gap","tense","exam","miss","check"]],["ses","Ses",["voice"]]];
+const LBL={sinav:"Sınavlar",day:"Bir günümüz",hear:"Dinle ve cevapla",home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",gap:"Boşluk doldurma",tense:"Metinde zamanlar",trans:"Çeviri",guide:"Nerede ne var?",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
 let lastGroup="home";
 function top(){
   const tot=T.reduce((s,t)=>s+t.qs.length,0);
@@ -873,12 +875,12 @@ function lbl(t,id){return t.n==="Son"?"Genel tekrar":t.n.startsWith("Temel")?t.n
 function home(){
   const nx=ORDER.find(id=>(S.best[id]||0)<.8)||"ex",m=Object.keys(S.miss).length;
   const COL=[["#58cc02","#46a302","#2f7000"],["#1cb0f6","#1690cb","#0f6a96"],["#ce82ff","#a560d6","#7a3fa6"],["#ff9600","#d97f00","#a35f00"],["#ff4b4b","#d63a3a","#b32424"]];
-  const W=[0,44,70,44,0,-44,-70,-44];let step=0,started=false;
+  let started=false;
   const units=HG.map(([h,d,ids],u)=>{const [c,cd,cb]=COL[u%COL.length],done=ids.filter(id=>(S.best[id]||0)>=.8).length;
-    return `<section><div class="unit" style="background:${cb}"><div><small>Bölüm ${u+1}</small><h2>${h}</h2></div><b>${done}/${ids.length}</b></div><ul class="trail">${ids.map(id=>{const t=byId(id),b=S.best[id]||0,x=W[step++%W.length],isNext=!started&&id===nx;if(isNext)started=true;
-      return `<li style="transform:translateX(${x}px)">${isNext?'<div class="start">BAŞLA</div>':""}<button class="node${b>=.8?" done":b>0||isNext?"":" todo"}" style="--c:${c};--cd:${cd}" data-open="${id}" aria-label="${t.t}, ${Math.round(b*100)}%">${b>0||isNext?`<svg class="rg" viewBox="0 0 88 84"><circle cx="44" cy="42" r="38" stroke="var(--line)"/><circle cx="44" cy="42" r="38" stroke="${b>=.8?"#ffc800":c}" stroke-dasharray="${b*239} 239"/></svg>`:""}<span class="disc">${b>=.8?ICO.check:ICO.star}</span></button><span>${t.t}<small>${t.qs.length} soru${b?" · "+Math.round(b*100)+"%":""}</small></span></li>`}).join("")}</ul></section>`}).join("");
+    return `<section><div class="unit" style="background:${cb}"><div><small>Bölüm ${u+1}</small><h2>${h}</h2></div><b>${done}/${ids.length}</b></div><ul class="trail">${ids.map(id=>{const t=byId(id),b=S.best[id]||0,isNext=!started&&id===nx;if(isNext)started=true;
+      return `<li>${isNext?'<div class="start">BAŞLA</div>':""}<button class="node${b>=.8?" done":b>0||isNext?"":" todo"}" style="--c:${c};--cd:${cd}" data-open="${id}" aria-label="${t.t}, ${Math.round(b*100)}%">${b>0||isNext?`<svg class="rg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" stroke="var(--line)"/><circle cx="42" cy="42" r="38" stroke="${b>=.8?"#ffc800":c}" stroke-dasharray="${b*239} 239"/></svg>`:""}<span class="disc">${b>=.8?ICO.check:ICO.star}</span></button><span>${t.t}<small>${t.qs.length} soru${b?" · "+Math.round(b*100)+"%":""}</small></span></li>`}).join("")}</ul></section>`}).join("");
   return `<div class="home"><div class="hello">${MASCOT()}<div class="bubble"><b lang="fr">Bonjour !</b><br>${S.day===dayKey()?"Bugünkü serin tamam. Bir konu daha?":"Bugün bir soru çöz, serini başlat."}</div></div>
-  <div class="quick"><button data-tab="oral">${ICO.szl}Konuşma</button><button data-tab="tel">${ICO.ses}Diyaloglar</button><button data-lexam="20">${ICO.sin}Dinleme</button><button data-tab="book">${ICO.book}Édito A1·A2</button><button data-exam="20">${ICO.bolt.replace("currentColor","#e0a800")}Karışık test</button><button data-tab="miss">${ICO.fire.replace("currentColor","#ff4b4b")}Hatalar (${m})</button></div>
+  <div class="quick"><button data-tab="oral">${ICO.szl}Konuşma</button><button data-tab="tel">${ICO.ses}Diyaloglar</button><button data-lexam="20">${ICO.sin}Dinleme</button><button data-tab="book">${ICO.book}Édito A1·A2</button><button data-tab="sinav">${ICO.bolt.replace("currentColor","#e0a800")}Sınavlar</button><button data-tab="miss">${ICO.fire.replace("currentColor","#ff4b4b")}Hatalar (${m})</button></div>
   ${units}</div>`;
 }
 function verbTable(){
@@ -986,6 +988,18 @@ function cards(){
 }
 
 /* ---------- SINAV, HATALAR, KONTROL ---------- */
+function sinavPage(){
+  const card=(attr,k,h,d)=>`<button class="topic" ${attr}><small>${k}</small><h3>${h}</h3><small>${d}</small></button>`;
+  const sec=(h,d,c)=>`<div class="sec"><h2>${h}</h2><p class="note" style="margin:0 0 10px">${d}</p><div class="exrow">${c}</div></div>`;
+  const unit=lvl=>T.filter(t=>t.id.startsWith("g_"+lvl+"_")).sort((a,b)=>+a.id.split("_")[2]-+b.id.split("_")[2]).map(t=>{const b=S.best[t.id];return card(`data-quiz="${t.id}"`,lvl.toUpperCase(),t.t.replace(/^A[12] · /,""),quizSize(t)+" soru"+(b!=null?" · en iyi "+Math.round(b*100)+"%":""))}).join("");
+  return `<h2 style="font-size:clamp(34px,5vw,52px)">Sınavlar</h2><p class="lead">Bütün sınav ve provalar burada.</p>`
+  +sec("Karışık sınav","Gramer ve kelime konularından karışık sorular, süre tutulur.",card('data-exam="10"',"10 soru","Hızlı tur","Yaklaşık 5 dakika")+card('data-exam="20"',"20 soru","Standart prova","Yaklaşık 12 dakika")+card('data-exam="40"',"40 soru","Büyük prova","Her konudan sorular"))
+  +sec("Yazılı","Boşlukları kendin yaz, yazma konularını çalış.",card('data-tab="gap"',"Yazarak","Boşluk doldurma","Bölüm bölüm ve karışık")+card('data-tab="tense"',"Yazarak","Metinde zamanlar","Fiili doğru zamanda yaz")+card('data-tab="dir"',"Yazma","Yol tarifi","Metinler ve sıralama")+card('data-tab="imp"',"Yazma","Emir kipi","Kurallar ve sıralama"))
+  +sec("Dinleme ve konuşma","Dinle ve cevapla, konuşma sorularını çalış.",card('data-lexam="1"',"Dinleme","Dinle ve cevapla","Her seferinde başka diyalog")+card('data-tab="oral"',"Konuşma","Konuşma provası","Kendini tanıt, fotoğraf anlat"))
+  +sec("A1 ünite sınavları","Ünitenin gramerinden sorular.",unit("a1"))
+  +sec("A2 ünite sınavları","Ünitenin gramerinden sorular.",unit("a2"))
+  +sec("Tekrar","Yanlışlarını ve eksiklerini kapat.",card('data-tab="miss"',Object.keys(S.miss).length+" soru","Hata listem","Yanlışlarını yeniden çöz")+card('data-tab="check"',"Liste","Son kontrol","Konu konu skorların"));
+}
 function exam(){
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Karışık test</h2>
   <p class="lead">Gramer ve kelime konularından karışık sorular, süre tutulur. Dinleme metinlerinin soruları burada yok; onlar aşağıdaki ayrı dinleme provasında. İpucu: önce emin olduklarından başla, sona doğru fiil eklerini ve aksanları kontrol et.</p>
@@ -2275,7 +2289,7 @@ function render(){
   top();
   setTimeout(warm,0);
   const v=view.tab;
-  app.innerHTML=v==="home"?guideCard()+home():v==="day"?dayPage():v==="guide"?guidePage():v==="tense"?tensePage():v==="trans"?transPage():v==="topic"?topic(view.topic):v==="quiz"?quiz():v==="verbs"?verbs():v==="conj"?conjPage():v==="cards"?cards():v==="gap"?gapPage():v==="exam"?exam():v==="miss"?miss():v==="ae"?aePage():v==="listen"?listen():v==="build"?build():v==="voice"?voicePage():v==="imp"?impPage():v==="dir"?dirPage():v==="uni"?uniPage():v==="edl"?edlPage():v==="tel"?telPage():v==="hear"?hearPage():v==="book"?bookPage():v==="oral"?oralPage():check();
+  app.innerHTML=v==="home"?guideCard()+home():v==="day"?dayPage():v==="guide"?guidePage():v==="tense"?tensePage():v==="trans"?transPage():v==="topic"?topic(view.topic):v==="quiz"?quiz():v==="verbs"?verbs():v==="conj"?conjPage():v==="cards"?cards():v==="gap"?gapPage():v==="sinav"?sinavPage():v==="exam"?exam():v==="miss"?miss():v==="ae"?aePage():v==="listen"?listen():v==="build"?build():v==="voice"?voicePage():v==="imp"?impPage():v==="dir"?dirPage():v==="uni"?uniPage():v==="edl"?edlPage():v==="tel"?telPage():v==="hear"?hearPage():v==="book"?bookPage():v==="oral"?oralPage():check();
   if(v==="quiz"&&Q.timed&&Q.i<Q.ids.length){const tm=()=>{const e=document.getElementById("tm");if(e){const s=Math.round((Date.now()-Q.t0)/1000);e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}};tm();timerId=setInterval(tm,1000)}
   if(v==="verbs"&&!D.res){const i=document.getElementById("dinp");i&&i.focus({preventScroll:true})}
 }
@@ -2682,7 +2696,7 @@ document.addEventListener("click",e=>{
 const GUIDE=[
 ["Dersler",[["📗","Édito A1 · A2","Kitabın üniteleri: kelime, gramer, test","Édito","book"],["🏠","Konular","Gramer konularının anlatımı ve mini testleri","Yol","home"]]],
 ["Fiiller",[["📚","Tüm fiiller","123 fiil, 7 zaman, sesli çekim tabloları ve arama","Gramer → Tüm fiiller","conj"],["✏️","Fiil çekimi","Hızlı çekim alıştırması","Gramer → Fiil çekimi","verbs"],["🔀","avoir mı, être mi?","Karar rehberi ve test","Gramer → avoir / être","ae"],["❗","Emir kipi","Anlatım ve sıralama alıştırması","Gramer → Emir kipi","imp"]]],
-["Alıştırma ve test",[["🧩","Boşluk doldurma","Bölüm bölüm ve karışık","Test → Boşluk doldurma","gap"],["🕰️","Metinde zamanlar","Metin içinde fiili doğru zamanda yaz (passé composé / imparfait…)","Test → Metinde zamanlar","tense"],["🏆","Karışık test","Gramer ve dinleme provası","Test → Karışık test","exam"],["🔁","Hata listem","Yanlış yaptıkların","Test → Hata listem","miss"]]],
+["Alıştırma ve test",[["🧩","Boşluk doldurma","Bölüm bölüm ve karışık","Sınav → Boşluk doldurma","gap"],["🕰️","Metinde zamanlar","Metin içinde fiili doğru zamanda yaz (passé composé / imparfait…)","Sınav → Metinde zamanlar","tense"],["🏆","Karışık test","Gramer ve dinleme provası","Sınav → Karışık test","exam"],["🔁","Hata listem","Yanlış yaptıkların","Sınav → Hata listem","miss"]]],
 ["Kelime ve çeviri",[["🔎","Çeviri ve sözlük","Kelime arama ve çeviri alıştırması","Kelime → Çeviri","trans"],["🃏","Kelime kartları","Çevir ve öğren","Kelime → Kelime kartları","cards"],["🧱","Cümle kur","Kelimeleri sıraya diz","Kelime → Cümle kur","build"]]],
 ["Dinleme, konuşma, yazma",[["🗣️","Konuşma","Fotoğraf anlatma, soru-cevap, canlandırma","Konuş → Konuşma","oral"],["🎧","Diyaloglar","Ünitelere göre sesli diyaloglar","Konuş → Diyaloglar","tel"],["👂","Dinle","Duyduğunu seç","Konuş → Dinle","listen"],["🗺️","Yol tarifi","Harita üzerinde tarif","Yazma → Yol tarifi","dir"]]],
 ["Ayarlar",[["🔊","Ses ayarı","Okuma hızı","Ses","voice"]]]];
@@ -2696,7 +2710,7 @@ function guidePage(){
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Nerede ne var?</h2><p class="lead">Aradığın bölüme dokun, doğrudan açılsın. Telefonda ana bölümler en alttaki menüde, alt bölümleri en üstteki satırdadır.</p>
   <input class="inp" id="gq" type="search" placeholder="Ne arıyorsun? fiil, çeviri, metin…" aria-label="Bölüm ara" value="${escG(GQ)}"><div id="glist">${guideList()}</div>`;
 }
-const guideCard=()=>`<div class="row" style="margin-bottom:14px"><button class="btn" data-gogo="guide" style="flex:1">🧭 Nerede ne var?</button><button class="btn alt" data-gogo="trans" style="flex:1">🔎 Çeviri</button></div>`;
+const guideCard=()=>`<div class="guide2"><button class="btn" data-gogo="guide">🧭 Nerede ne var?</button><button class="btn alt" data-gogo="trans">🔎 Çeviri</button></div>`;
 document.addEventListener("input",e=>{if(e.target.id==="gq"){GQ=e.target.value;document.getElementById("glist").innerHTML=guideList()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-gogo]");if(b)go(b.dataset.gogo)});
 /* ---------- ÜNİTE EKLERİ: okuma, kalıplar, yazma ---------- */
