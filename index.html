@@ -490,6 +490,7 @@ main h2.ph::after{content:"";position:absolute;right:12px;bottom:-6px;width:52px
 <script src="more.js"></script>
 <script src="forms.js"></script>
 <script src="dlg2.js"></script>
+<script src="oyun.js"></script>
 <script>
 {
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -951,8 +952,8 @@ const curStreak=()=>S.day===dayKey()||S.day===dayKey(-1)?S.streak||0:0;
 function reward(ok){if(S.day!==dayKey()){S.streak=S.day===dayKey(-1)?(S.streak||0)+1:1;S.day=dayKey()}if(ok)S.xp=(S.xp||0)+10}
 
 /* ---------- ÜST ---------- */
-const GROUPS=[["home","Yol",["home","guide"]],["book","Édito",["book"]],["szl","Konuş",["day","oral","hear","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","trans","build"]],["yaz","Yazma",["dir"]],["sin","Sınav",["sinav","gap","tense","exam","miss","check"]],["ses","Ses",["voice"]]];
-const LBL={sinav:"Sınavlar",day:"Bir günümüz",hear:"Dinle ve cevapla",home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",gap:"Boşluk doldurma",tense:"Metinde zamanlar",trans:"Çeviri",guide:"Nerede ne var?",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
+const GROUPS=[["home","Yol",["home","guide"]],["book","Édito",["book"]],["szl","Konuş",["day","oral","hear","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","game","trans","build"]],["yaz","Yazma",["dir"]],["sin","Sınav",["sinav","gap","tense","exam","miss","check"]],["ses","Ses",["voice"]]];
+const LBL={sinav:"Sınavlar",day:"Bir günümüz",hear:"Dinle ve cevapla",home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",game:"Oyun",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",gap:"Boşluk doldurma",tense:"Metinde zamanlar",trans:"Çeviri",guide:"Nerede ne var?",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
 const NI=(()=>{const g=p=>`<svg viewBox="0 0 32 32" aria-hidden="true">${p}</svg>`,r=(x,y,w,h,q,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`,p=(d,c)=>`<path d="${d}" fill="${c}"/>`;return{
  home:g(p("M5 14h22v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z","#ffd58a")+p("M2 14.500 14.200 4a2.800 2.800 0 0 1 3.600 0L30 14.500a1.700 1.700 0 0 1-1.200 3H3.200a1.700 1.700 0 0 1-1.200-3z","#ff7a3d")+r(12.500,20,7,9,2,"#a84a1f")),
  book:g(p("M3 7q7-3 13 1v20q-6-3.500-13-1z","#63d32a")+p("M29 7q-7-3-13 1v20q6-3.500 13-1z","#3fa80a")+p("M6 11q4-1 7 1v2q-3-1.700-7-1zM6 17q4-1 7 1v2q-3-1.700-7-1z","#e4ffd2")),
@@ -2461,8 +2462,9 @@ function render(){
   top();
   setTimeout(warm,0);
   const v=view.tab;
-  app.innerHTML=v==="home"?guideCard()+home():v==="day"?dayPage():v==="guide"?guidePage():v==="tense"?tensePage():v==="trans"?transPage():v==="topic"?topic(view.topic):v==="quiz"?quiz():v==="verbs"?verbs():v==="conj"?conjPage():v==="cards"?cards():v==="gap"?gapPage():v==="sinav"?sinavPage():v==="exam"?exam():v==="miss"?miss():v==="ae"?aePage():v==="listen"?listen():v==="build"?build():v==="voice"?voicePage():v==="imp"?impPage():v==="dir"?dirPage():v==="uni"?uniPage():v==="edl"?edlPage():v==="tel"?telPage():v==="hear"?hearPage():v==="book"?bookPage():v==="oral"?oralPage():check();
+  app.innerHTML=v==="home"?guideCard()+OYUN.card()+home():v==="game"?OYUN.page():v==="day"?dayPage():v==="guide"?guidePage():v==="tense"?tensePage():v==="trans"?transPage():v==="topic"?topic(view.topic):v==="quiz"?quiz():v==="verbs"?verbs():v==="conj"?conjPage():v==="cards"?cards():v==="gap"?gapPage():v==="sinav"?sinavPage():v==="exam"?exam():v==="miss"?miss():v==="ae"?aePage():v==="listen"?listen():v==="build"?build():v==="voice"?voicePage():v==="imp"?impPage():v==="dir"?dirPage():v==="uni"?uniPage():v==="edl"?edlPage():v==="tel"?telPage():v==="hear"?hearPage():v==="book"?bookPage():v==="oral"?oralPage():check();
   if(v==="quiz"&&Q.timed&&Q.i<Q.ids.length){const tm=()=>{const e=document.getElementById("tm");if(e){const s=Math.round((Date.now()-Q.t0)/1000);e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}};tm();timerId=setInterval(tm,1000)}
+  if(v==="game")OYUN.paint();
   if(v==="verbs"&&!D.res){const i=document.getElementById("dinp");i&&i.focus({preventScroll:true})}
 }
 /* ---------- BİR GÜNÜMÜZ: günlük hayat metinleri ---------- */
@@ -2869,7 +2871,7 @@ const GUIDE=[
 ["Dersler",[["📗","Édito A1 · A2","Kitabın üniteleri: kelime, gramer, test","Édito","book"],["🏠","Konular","Gramer konularının anlatımı ve mini testleri","Yol","home"]]],
 ["Fiiller",[["📚","Tüm fiiller","123 fiil, 7 zaman, sesli çekim tabloları ve arama","Gramer → Tüm fiiller","conj"],["✏️","Fiil çekimi","Hızlı çekim alıştırması","Gramer → Fiil çekimi","verbs"],["🔀","avoir mı, être mi?","Karar rehberi ve test","Gramer → avoir / être","ae"],["❗","Emir kipi","Anlatım ve sıralama alıştırması","Gramer → Emir kipi","imp"]]],
 ["Alıştırma ve test",[["🧩","Boşluk doldurma","Bölüm bölüm ve karışık","Sınav → Boşluk doldurma","gap"],["🕰️","Metinde zamanlar","Metin içinde fiili doğru zamanda yaz (passé composé / imparfait…)","Sınav → Metinde zamanlar","tense"],["🏆","Karışık test","Gramer ve dinleme provası","Sınav → Karışık test","exam"],["🔁","Hata listem","Yanlış yaptıkların","Sınav → Hata listem","miss"]]],
-["Kelime ve çeviri",[["🔎","Çeviri ve sözlük","Kelime arama ve çeviri alıştırması","Kelime → Çeviri","trans"],["🃏","Kelime kartları","Çevir ve öğren","Kelime → Kelime kartları","cards"],["🧱","Cümle kur","Kelimeleri sıraya diz","Kelime → Cümle kur","build"]]],
+["Kelime ve çeviri",[["🔎","Çeviri ve sözlük","Kelime arama ve çeviri alıştırması","Kelime → Çeviri","trans"],["🃏","Kelime kartları","Çevir ve öğren","Kelime → Kelime kartları","cards"],["🎮","Kelime Ordusu","Doğru kapıdan geçip ordunu büyüttüğün oyun","Kelime → Oyun","game"],["🧱","Cümle kur","Kelimeleri sıraya diz","Kelime → Cümle kur","build"]]],
 ["Dinleme, konuşma, yazma",[["🗣️","Konuşma","Fotoğraf anlatma, soru-cevap, canlandırma","Konuş → Konuşma","oral"],["🎧","Diyaloglar","Ünitelere göre sesli diyaloglar","Konuş → Diyaloglar","tel"],["👂","Dinle","Duyduğunu seç","Konuş → Dinle","listen"],["🗺️","Yol tarifi","Harita üzerinde tarif","Yazma → Yol tarifi","dir"]]],
 ["Ayarlar",[["🔊","Ses ayarı","Okuma hızı","Ses","voice"]]]];
 let GQ="";
@@ -3282,6 +3284,8 @@ const start=d=>{
   if(view.tab==="quiz"&&!Q)view.tab="home";
   render();
 };
+/* oyun.js için köprü */
+window.APP={get S(){return S},W,save,reward,say,stop:()=>{stopAll();try{speechSynthesis.cancel()}catch(e){}},render};
 const h=window.claude?.hot;
 h?.snapshot?.(snap);
 h?.ready?h.ready(start):start(h?.data??{});
