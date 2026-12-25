@@ -818,7 +818,7 @@ const loadPack=n=>packs[n]||(packs[n]=new Promise((ok,no)=>{const s=document.cre
 const ttsSay=(t,rate)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(voice){u.voice=voice;u.lang=voice.lang}u.rate=rate;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}};
 const say=t=>{const k=cleanSay(t),rate=S.rate||.85;stopAll();const run=playRun,n=window.CI&&Object.prototype.hasOwnProperty.call(window.CI,k)?window.CI[k]:null;
   if(n==null){ttsSay(k,rate);return}
-  const play=()=>{if(run!==playRun)return;player.onended=null;player.src="data:audio/mpeg;base64,"+window.CLIPS[k];player.playbackRate=Math.min(1.3,Math.max(.65,rate/.85));
+  const play=()=>{if(run!==playRun)return;player.onended=null;player.src="data:audio/mpeg;base64,"+window.CLIPS[k];player.defaultPlaybackRate=player.playbackRate=Math.min(1.3,Math.max(.65,rate/.85));
     player.play().catch(e=>{if(run===playRun&&e.name!=="AbortError")ttsSay(k,rate)})};
   if(window.CLIPS&&window.CLIPS[k])play();else loadPack(n).then(play,()=>{if(run===playRun)ttsSay(k,rate)})};
 /* ekrandaki düğmelerin seslerini önceden indir */
@@ -1142,13 +1142,14 @@ function voicePage(){
   const fem=frVoices.filter(v=>FEM.test(v.name)&&!MALE.test(v.name));
   return `<h2 style="font-size:clamp(34px,5vw,52px)">Okuyan ses</h2>
   <p class="lead">Metinlerin çoğu hazır kayıtla okunur; aşağıdaki <b>hız</b> ayarı onlar için de geçerli. Ses seçimi yalnızca kaydı olmayan metinler için kullanılır.</p>
-  <div class="panel quiz">${frVoices.length?`<label class="note" for="vsel">Fransızca sesler (${frVoices.length})</label>
+  <div class="panel quiz"><label class="note" for="vrate" style="display:block;margin:0">Hız: <b id="vr">${Math.round((S.rate||.85)*100)}%</b></label>
+   <input type="range" id="vrate" min="0.55" max="1.1" step="0.05" value="${S.rate||.85}" style="width:100%">
+   <div class="chips" style="margin:10px 0">${[[.6,"🐢 Yavaş"],[.85,"Normal"],[1.05,"🐇 Hızlı"]].map(([r,l])=>`<button class="chip" data-vrate="${r}" aria-pressed="${Math.abs((S.rate||.85)-r)<.01}">${l}</button>`).join("")}</div>
+   <div class="row" style="margin-top:10px"><button class="btn red" data-say="Le matin, je me réveille à sept heures.">▶ Sesi dene</button></div></div>
+  <div class="panel quiz" style="margin-top:12px">${frVoices.length?`<label class="note" for="vsel">Kaydı olmayan metinler için telefon sesi (${frVoices.length})</label>
    <select class="inp" id="vsel">${frVoices.map(v=>`<option value="${v.name.replace(/"/g,"&quot;")}"${voice&&v.name===voice.name?" selected":""}>${v.name.replace(/</g,"&lt;")} · ${v.lang}${FEM.test(v.name)&&!MALE.test(v.name)?" · kadın":MALE.test(v.name)?" · erkek":""}</option>`).join("")}</select>
-   <label class="note" for="vrate" style="display:block;margin-top:16px">Hız: <b id="vr">${Math.round((S.rate||.85)*100)}%</b></label>
-   <input type="range" id="vrate" min="0.5" max="1.2" step="0.05" value="${S.rate||.85}">
-   <div class="row" style="margin-top:16px"><button class="btn red" data-say="Bonjour ! Je m’appelle Amélie. Aujourd’hui, nous allons réviser le français ensemble.">Sesi dene</button></div>
-   ${fem.length?"":`<p class="note" style="margin-top:14px">Bu cihazda adından kadın olduğu anlaşılan Fransızca ses bulunamadı; en uygun Fransızca ses seçildi. Telefonunda Ayarlar → Erişilebilirlik → Sesli içerik (iPhone) ya da Metin okuma (Android) bölümünden “Amélie”, “Audrey” veya Google Fransızca kadın sesini indirebilirsin.</p>`}`
-   :`<p>Bu tarayıcıda Fransızca ses bulunamadı. Chrome, Safari ya da Edge ile açmayı dene; Edge’deki “Denise” ve “Vivienne” sesleri en doğal olanlardır.</p>`}</div>`;
+   ${fem.length?"":`<p class="note" style="margin-top:14px">Bu cihazda adından kadın olduğu anlaşılan Fransızca ses bulunamadı; en uygun Fransızca ses seçildi.</p>`}`
+   :`<p class="note">Bu tarayıcıda Fransızca telefon sesi bulunamadı. Bu yalnızca kaydı olmayan az sayıda metni etkiler; hazır kayıtlar ve hız ayarı çalışır.</p>`}</div>`;
 }
 
 /* ---------- EMİR KİPİ SAYFASI ---------- */
@@ -1860,7 +1861,7 @@ const playLine=(tr,i,done)=>{const run=playRun,l=tr.l[i],end=()=>{if(run!==playR
   const c=clipOf(tr,i);
   if(!c&&d2No(tr)>=0&&!window.AUD2){loadD2().then(()=>{if(run===playRun)playLine(tr,i,done)},tts);return}
   if(!c){tts();return}
-  player.onended=end;player.src="data:audio/mpeg;base64,"+c;player.playbackRate=Math.min(1.3,Math.max(.65,(S.rate||.85)/.85));hl(i);
+  player.onended=end;player.src="data:audio/mpeg;base64,"+c;player.defaultPlaybackRate=player.playbackRate=Math.min(1.3,Math.max(.65,(S.rate||.85)/.85));hl(i);
   player.play().catch(e=>{if(run===playRun&&e.name!=="AbortError")tts()})};
 const eSay=i=>{stopAll();playLine(curT(),i)};
 const ePlay=()=>{stopAll();const tr=curT(),step=i=>{if(i<tr.l.length)playLine(tr,i,()=>setTimeout(()=>step(i+1),250))},run=playRun;step(0)};
@@ -2312,7 +2313,7 @@ const dayPlay=()=>{stopAll();const run=playRun,l=DAYS[DY.k][4],rate=S.rate||.85;
     const next=()=>setTimeout(()=>step(i+1),350);
     const tts=()=>{if(run!==playRun)return;try{const u=new SpeechSynthesisUtterance(k);u.lang="fr-FR";if(voice)u.voice=voice;u.rate=rate;u.onend=next;speechSynthesis.speak(u)}catch(e){}};
     if(n==null){tts();return}
-    const go=()=>{if(run!==playRun)return;player.onended=next;player.src="data:audio/mpeg;base64,"+window.CLIPS[k];player.playbackRate=Math.min(1.3,Math.max(.65,rate/.85));player.play().catch(e=>{if(run===playRun&&e.name!=="AbortError")tts()})};
+    const go=()=>{if(run!==playRun)return;player.onended=next;player.src="data:audio/mpeg;base64,"+window.CLIPS[k];player.defaultPlaybackRate=player.playbackRate=Math.min(1.3,Math.max(.65,rate/.85));player.play().catch(e=>{if(run===playRun&&e.name!=="AbortError")tts()})};
     if(window.CLIPS&&window.CLIPS[k])go();else loadPack(n).then(go,tts)};
   step(0)};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -2385,7 +2386,7 @@ const sayOne=(t,run)=>new Promise(ok=>{
   const tts=()=>{try{const u=new SpeechSynthesisUtterance(k);u.lang="fr-FR";if(voice){u.voice=voice;u.lang=voice.lang}u.rate=rate;u.onend=u.onerror=ok;speechSynthesis.speak(u)}catch(e){ok()}};
   if(run!==playRun)return ok();
   if(n==null){tts();return}
-  loadPack(n).then(()=>{if(run!==playRun)return ok();player.onended=ok;player.src="data:audio/mpeg;base64,"+window.CLIPS[k];player.playbackRate=Math.min(1.3,Math.max(.65,rate/.85));
+  loadPack(n).then(()=>{if(run!==playRun)return ok();player.onended=ok;player.src="data:audio/mpeg;base64,"+window.CLIPS[k];player.defaultPlaybackRate=player.playbackRate=Math.min(1.3,Math.max(.65,rate/.85));
     player.play().catch(()=>{if(run===playRun)tts()})},()=>{if(run===playRun)tts();else ok()});
 });
 async function cjPlayAll(){
@@ -2758,6 +2759,7 @@ document.addEventListener("click",e=>{
   if(d.nk){NM.kind=d.nk;NM.it=numMake(d.nk);NM.pick=null;render();say(NM.it.ans.s);return}
   if(d.nnext!=null){NM.it=numMake(NM.kind);NM.pick=null;render();say(NM.it.ans.s);return}
   if(d.nplay!=null){say(NM.it.ans.s);return}
+  if(d.vrate!=null){S.rate=+d.vrate;save();render();return}
   if(d.nslow!=null){const r=S.rate;S.rate=.6;say(NM.it.ans.s);S.rate=r;return}
   if(d.npick!=null){NM.pick=+d.npick;NM.n++;if(NM.it.opts[NM.pick]===NM.it.ans.d)NM.ok++;render();return}
   if(d.ucards!=null){C=C||{cat:"hepsi",i:0,flip:false,dir:"tr",list:shuf(W)};C.cat="üniversite";C.i=0;C.flip=false}
