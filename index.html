@@ -420,7 +420,23 @@ body:has(.home) .sub{display:none}
 #nav{background:var(--card);border-top:0;box-shadow:0 -10px 28px -18px rgba(20,32,60,.45)}
 #nav button{border:0;border-radius:16px;gap:3px}#nav button svg{width:23px;height:23px}
 #nav button[aria-current=true]{background:linear-gradient(160deg,#43c4ff,#1597e5);color:#fff;box-shadow:0 4px 0 #0f78b8}
-#nav button[aria-current=true] svg,#nav button[aria-current=true] svg *{fill:#fff}
+
+</style>
+<style id="dock">
+#nav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:9px 4px 7px;gap:0;border-radius:28px;background:light-dark(rgba(255,255,255,.94),rgba(24,39,45,.95));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 20px 40px -14px rgba(20,32,70,.5),0 3px 10px rgba(20,32,70,.1),inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.07))}
+#nav button{position:relative;min-height:62px;padding:0;border:0;border-radius:16px;background:none;font-size:10.5px;font-weight:900;color:var(--mute);gap:5px;justify-content:flex-start;box-shadow:none}
+#nav button:nth-child(1){--c:#ff7a3d;--d:#d65a20}#nav button:nth-child(2){--c:#4cc417;--d:#369409}#nav button:nth-child(3){--c:#1cb0f6;--d:#0f82bb}#nav button:nth-child(4){--c:#b56cf5;--d:#8a43cc}
+#nav button:nth-child(5){--c:#ff5a5a;--d:#cc3535}#nav button:nth-child(6){--c:#f5b400;--d:#bd8a00}#nav button:nth-child(7){--c:#f0a400;--d:#b87d00}#nav button:nth-child(8){--c:#5b86b8;--d:#40638c}
+#nav button svg,#nav button[aria-current=true] svg{box-sizing:border-box;width:40px;height:40px;padding:7px;border-radius:14px;background:color-mix(in srgb,var(--c) 15%,transparent);transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+#nav button:active svg{transform:scale(.9)}
+#nav button[aria-current=true]{background:none;color:light-dark(var(--d),var(--c));box-shadow:none}
+#nav button[aria-current=true] svg{background:light-dark(#fff,#223640);transform:translateY(-12px) scale(1.2);box-shadow:0 0 0 2px var(--c),0 4px 0 2px var(--d),0 14px 18px -6px color-mix(in srgb,var(--c) 70%,transparent)}
+#nav button[aria-current=true] span{transform:translateY(-2px)}
+#nav button[aria-current=true]::after{content:"";position:absolute;bottom:-3px;left:50%;width:16px;height:4px;margin-left:-8px;border-radius:4px;background:var(--c)}
+#nav .n{top:-4px;right:1px;box-shadow:0 0 0 2px var(--card)}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media(max-width:370px){#nav{left:4px;right:4px}#nav button svg,#nav button[aria-current=true] svg{width:36px;height:36px;padding:6px}#nav button{font-size:10px}}
+@media(min-width:900px){#nav{left:0;right:auto;bottom:0;border-radius:0;padding:18px 14px}body{padding-bottom:0}#nav button{justify-content:flex-start;min-height:56px}#nav button[aria-current=true] svg{transform:none}#nav button[aria-current=true]::after{display:none}}
 </style>
 </head>
 <body>
@@ -906,6 +922,16 @@ function reward(ok){if(S.day!==dayKey()){S.streak=S.day===dayKey(-1)?(S.streak||
 /* ---------- ÜST ---------- */
 const GROUPS=[["home","Yol",["home","guide"]],["book","Édito",["book"]],["szl","Konuş",["day","oral","hear","tel","listen"]],["gram","Gramer",["ae","conj","imp","verbs"]],["kel","Kelime",["cards","trans","build"]],["yaz","Yazma",["dir"]],["sin","Sınav",["sinav","gap","tense","exam","miss","check"]],["ses","Ses",["voice"]]];
 const LBL={sinav:"Sınavlar",day:"Bir günümüz",hear:"Dinle ve cevapla",home:"Konular",ae:"avoir / être",imp:"Emir kipi",conj:"Tüm fiiller",verbs:"Fiil çekimi",cards:"Kelime kartları",listen:"Dinle",build:"Cümle kur",dir:"Yol tarifi",uni:"Édito · Ünite 10",edl:"Ü10 dinlemeleri",tel:"Diyaloglar",book:"A1 · A2",oral:"Konuşma",gap:"Boşluk doldurma",tense:"Metinde zamanlar",trans:"Çeviri",guide:"Nerede ne var?",exam:"Karışık test",miss:"Hata listem",check:"Son kontrol",voice:"Ses ayarı"};
+const NI=(()=>{const g=p=>`<svg viewBox="0 0 32 32" aria-hidden="true">${p}</svg>`,r=(x,y,w,h,q,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`,p=(d,c)=>`<path d="${d}" fill="${c}"/>`;return{
+ home:g(p("M5 14h22v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z","#ffd58a")+p("M2 14.500 14.200 4a2.800 2.800 0 0 1 3.600 0L30 14.500a1.700 1.700 0 0 1-1.200 3H3.200a1.700 1.700 0 0 1-1.200-3z","#ff7a3d")+r(12.500,20,7,9,2,"#a84a1f")),
+ book:g(p("M3 7q7-3 13 1v20q-6-3.500-13-1z","#63d32a")+p("M29 7q-7-3-13 1v20q6-3.500 13-1z","#3fa80a")+p("M6 11q4-1 7 1v2q-3-1.700-7-1zM6 17q4-1 7 1v2q-3-1.700-7-1z","#e4ffd2")),
+ szl:g(r(11,3,10,18,5,"#1cb0f6")+r(13,6,3,8,1.500,"#bfe9ff")+p("M6 15h3a7 7 0 0 0 14 0h3a10 10 0 0 1-8.500 9.900V27h4v3h-11v-3h4v-2.100A10 10 0 0 1 6 15z","#0f6a96")),
+ gram:g(p("M17 3h10a2 2 0 0 1 2 2v10L15 29 3 17z","#c77dff")+p("M17 3h10a2 2 0 0 1 2 2v10l-4 4L13 7z","#a355e6")+`<circle cx="23" cy="9" r="2.800" fill="#fff"/>`),
+ kel:g(r(10,3,19,23,4,"#ffa0a0")+r(3,7,19,23,4,"#ff4b4b")+r(7,13,11,3,1.500,"#fff")+r(7,19,7,3,1.500,"#ffd0d0")),
+ yaz:g(p("M5 21 20 6l6 6-15 15-8 2z","#ffc21f")+p("M20 6l2.500-2.500a2.800 2.800 0 0 1 4 0l2 2a2.800 2.800 0 0 1 0 4L26 12z","#ff6b8b")+p("M5 21l6 6-8 2z","#7a4a22")),
+ sin:g(p("M7 6H3v3a7 7 0 0 0 7 7v-3a4 4 0 0 1-3-4zM25 6h4v3a7 7 0 0 1-7 7v-3a4 4 0 0 0 3-4z","#e09a00")+p("M7 3h18v9a9 9 0 0 1-18 0z","#ffc800")+p("M14 20h4v5h5v5H9v-5h5z","#b57b00")+r(10.500,5,3,9,1.500,"#fff1a8")),
+ ses:g(p("M3 11h6l9-8v26l-9-8H3z","#7d93a8")+`<path d="M22 10q5 6 0 12M25.500 6q9 10 0 20" fill="none" stroke="#1cb0f6" stroke-width="3" stroke-linecap="round"/>`),
+ more:g(["#1cb0f6","#63d32a","#ffc800","#c77dff"].map((c,i)=>r(4+(i%2)*13,4+(i>>1)*13,11,11,3.500,c)).join(""))}})();
 let lastGroup="home";
 function top(){
   const tot=T.reduce((s,t)=>s+t.qs.length,0);
@@ -921,7 +947,7 @@ function top(){
   const m=Object.keys(S.miss).length;
   const g=GROUPS.find(x=>x[2].includes(view.tab));if(g)lastGroup=g[0];
   const cur=GROUPS.find(x=>x[0]===lastGroup);
-  document.getElementById("nav").innerHTML=GROUPS.map(([k,l,tabs])=>`<button data-tab="${k===lastGroup&&tabs.includes(view.tab)?view.tab:tabs[0]}" aria-current="${k===lastGroup}">${ICO[k]}<span>${l}</span>${k==="sin"&&m?`<span class="n">${m}</span>`:""}</button>`).join("");
+  document.getElementById("nav").innerHTML=GROUPS.map(([k,l,tabs])=>`<button data-tab="${k===lastGroup&&tabs.includes(view.tab)?view.tab:tabs[0]}" aria-current="${k===lastGroup}">${NI[k]}<span>${l}</span>${k==="sin"&&m?`<span class="n">${m}</span>`:""}</button>`).join("");
   const sub=document.getElementById("sub");sub.hidden=cur[2].length<2||view.tab==="quiz";
   document.getElementById("subin").innerHTML=cur[2].map(t=>`<button data-tab="${t}" aria-current="${view.tab===t}">${LBL[t]}${t==="miss"&&m?`<span class="n">${m}</span>`:""}</button>`).join("");
 }
